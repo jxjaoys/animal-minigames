@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 CatQuest Classic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card-bg:#161b22;--border:#30363d;--text:#e6edf3;--text-dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--gold:#f5c518;--red:#f85149}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Chewy',cursive;min-height:100vh;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+.page{max-width:600px;width:100%;padding:28px 20px;text-align:center}
+.back-btn{display:inline-block;padding:10px 20px;background:rgba(255,255,255,.05);border:1px solid #333;border-radius:10px;color:var(--text-dim);text-decoration:none;font-size:15px;transition:all .2s;margin-bottom:16px}
+.back-btn:hover{background:rgba(255,255,255,.1);border-color:#666;color:var(--text)}
+.header h1{font-size:36px;font-weight:800;background:linear-gradient(135deg,#e94560,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.header p{font-size:13px;color:var(--text-dim)}
+
+.stats-row{display:flex;justify-content:center;gap:24px;margin:12px 0}
+.stat{text-align:center}.stat-val{font-size:22px;font-weight:800;color:var(--gold)}.stat-lbl{font-size:10px;color:var(--text-dim);text-transform:uppercase}
+
+.hp-bar{width:220px;height:10px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden;margin:8px auto}
+.hp-fill{height:100%;border-radius:5px;transition:width .4s ease}
+
+.stage{background:var(--card-bg);border:2px solid var(--border);border-radius:20px;padding:20px;margin:12px 0;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.stage-icon{font-size:72px}.stage-text{font-size:18px;line-height:1.5}
+.stage-options{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.stage-btn{padding:14px 24px;border-radius:14px;border:2px solid var(--border);background:var(--card-bg);color:var(--text);font-family:'Chewy',cursive;font-size:17px;cursor:pointer;transition:all .2s}
+.stage-btn:hover{border-color:var(--accent);background:rgba(88,166,255,.06);transform:translateY(-2px)}
+.stage-btn.start{background:rgba(233,69,96,.15);border-color:#e94560;color:#e94560;font-size:22px;padding:18px 40px}
+.stage-btn.start:hover{background:rgba(233,69,96,.25);transform:scale(1.05)}
+
+.switch-link{text-align:center;margin-top:10px}
+.switch-link a{color:#666;font-size:12px;text-decoration:none}
+.switch-link a:hover{color:var(--accent)}
+@media(max-width:450px){.stage-btn{padding:10px 16px;font-size:15px}.stage-icon{font-size:56px}.stage-btn.start{font-size:18px;padding:14px 30px}}
+</style>
+</head>
+<body>
+<div class="page">
+<a href="index.html" class="back-btn">⬅ Back to Home</a>
+<div class="header">
+  <h1>🐱 CatQuest Classic</h1>
+  <p>The original text adventure — choose your path!</p>
+</div>
+
+<div class="hp-bar"><div class="hp-fill" id="hpFill" style="width:100%"></div></div>
+<div class="stats-row">
+  <div class="stat"><div class="stat-val" id="fishVal">🐟 0</div><div class="stat-lbl">Fish</div></div>
+  <div class="stat"><div class="stat-val" id="gemVal">💎 0</div><div class="stat-lbl">Gems</div></div>
+  <div class="stat"><div class="stat-val" id="hpDisplay">❤️ 5</div><div class="stat-lbl">HP</div></div>
+</div>
+
+<div class="stage" id="stage"></div>
+<div class="switch-link"><a href="catquest-renewed.html">🕹️ Try the map version!</a> | <a href="catquest.html">🏠 Pick Version</a></div>
+</div>
+
+<script>
+(function(){
+  var state={fish:0,gems:0,hp:5,maxHp:7};
+  var STORY={
+    start:{text:"You wake up in a cozy cardboard box. Your tummy rumbles. What do you do?",icon:"🐱",
+      options:[{text:"🐟 Go fishing",next:"fishing"},{text:"🗺️ Explore the alley",next:"alley"},{text:"😴 Nap more",next:"nap"}]},
+    fishing:{text:"You sneak to the fish market. A grumpy vendor guards the tuna. How to get fish?",icon:"🐟",
+      options:[{text:"😸 Use cute eyes",next:"cute"},{text:"🏃 Dash and grab",next:"dash"},{text:"🤝 Offer a trade",next:"trade"}]},
+    cute:{text:"You purr and make big eyes. The vendor melts!",icon:"😻",add:{fish:3},options:[{text:"Continue",next:"after_fish"}]},
+    dash:{text:"You dart through — SPLASH! You grab 2 fish but get chased out!",icon:"💨",add:{fish:2,hp:-1},options:[{text:"🏃 Run to alley!",next:"alley"}]},
+    trade:{text:"You trade a shiny bottle cap. The vendor accepts! +2 fish.",icon:"🤝",add:{fish:2},options:[{text:"Continue",next:"after_fish"}]},
+    after_fish:{text:"You have fish! Where to now?",icon:"🐱",options:[{text:"🗺️ Explore alley",next:"alley"},{text:"🏠 Go home",next:"home"}]},
+    nap:{text:"You curl up and nap for 4 hours. You feel refreshed! +2 HP",icon:"😴",add:{hp:2},options:[{text:"🐟 Find food",next:"fishing"},{text:"🗺️ Explore alley",next:"alley"},{text:"🏠 Go home",next:"home"}]},
+    alley:{text:"The alley is dark. A tiny meow — a kitten is stuck in a pipe!",icon:"🌙",options:[{text:"❤️ Help kitten",next:"help_kitten"},{text:"🐟 Keep exploring",next:"explore_alley"},{text:"😾 Ignore and move on",next:"alley_skip"}]},
+    alley_skip:{text:"You ignore the kitten and walk deeper into the alley. You find a half-eaten fish!",icon:"🐟",add:{fish:1},options:[{text:"Continue",next:"alley_after"}]},
+    help_kitten:{text:"You squeeze in and nudge the kitten free. It licks your nose! +1 gem",icon:"🐈",add:{gems:1},options:[{text:"Continue",next:"alley_after"}]},
+    explore_alley:{text:"You find an old sock. Not great. The kitten meows sadly behind you.",icon:"🧦",options:[{text:"😿 Go help",next:"help_kitten"},{text:"🏠 Go home",next:"home"}]},
+    alley_after:{text:"The kitten follows you! You have a sidekick now!",icon:"🐱🐈",options:[{text:"🏠 Go home",next:"home"},{text:"🏰 Cat Castle",next:"castle"}]},
+    home:{text:"You return to your box. Time for a meal and rest.",icon:"🏠",options:[{text:"🍴 Eat & rest (+2HP)",next:"rest_home"},{text:"🏰 Cat Castle",next:"castle"},{text:"🛏️ Long nap",next:"long_nap"},{text:"🎣 Go fishing again",next:"fishing"}]},
+    rest_home:{text:"You eat your fish, purr loudly, and sleep. +2 HP!",icon:"😸",add:{hp:2},options:[{text:"🏰 Cat Castle",next:"castle"},{text:"🐟 Fish more",next:"fishing"},{text:"🗺️ Explore alley",next:"alley"}]},
+    long_nap:{text:"You sleep for 8 hours straight. You dream of endless tuna. +3 HP!",icon:"😴",add:{hp:3},options:[{text:"🏰 Cat Castle",next:"castle"},{text:"🗺️ Explore alley",next:"alley"}]},
+    castle:{text:"Cat Castle! A guard blocks the entrance. \"Only cats with 2 gems may enter!\"",icon:"🏰",options:[{text:"💎 Show gems (need 2)",next:"castle_enter",gems:2},{text:"🐱 Ask nicely",next:"castle_ask"},{text:"🏃 Sneak in",next:"castle_sneak"}]},
+    castle_ask:{text:"\"No gems, no entry.\" The guard shoos you away.",icon:"🙀",options:[{text:"🗺️ Explore more",next:"alley"},{text:"🐟 Find gems",next:"fishing"}]},
+    castle_sneak:{text:"You step on the guard's tail! He swats you. -2 HP!",icon:"💢",add:{hp:-2},options:[{text:"😿 Retreat to alley",next:"alley"},{text:"🏠 Go home",next:"home"}]},
+    castle_enter:{text:"The guard bows. \"Welcome!\" The Cat King offers a quest!",icon:"👑",options:[{text:"⚔️ Accept quest",next:"king_quest"},{text:"🙏 Explore castle",next:"castle_tour"},{text:"🍽️ Visit the feast hall",next:"feast"}]},
+    castle_tour:{text:"Catnip gardens, scratching towers, cream fountain! You find a gem! +1 gem",icon:"🌿",add:{gems:1},options:[{text:"⚔️ Accept quest",next:"king_quest"},{text:"🍽️ Visit the feast hall",next:"feast"}]},
+    feast:{text:"A grand feast! Roasted fish, cream bowls, tuna cakes everywhere. You eat your fill! +2 fish, +1 HP",icon:"🍽️",add:{fish:2,hp:1},options:[{text:"⚔️ Accept quest",next:"king_quest"},{text:"🏰 Return to castle hall",next:"castle_enter"}]},
+    king_quest:{text:"\"Defeat the Rat King in the basement!\"",icon:"🐀",options:[{text:"⚔️ Fight! (60% win)",next:"fight_rat"},{text:"🧀 Offer fish for peace",next:"peace_rat"},{text:"🤫 Sneak past him",next:"sneak_rat"}]},
+    sneak_rat:{text:"You tiptoe past the sleeping Rat King and grab a treasure from behind him! +3 gems! But he wakes up and swipes at you as you flee. -1 HP",icon:"💎",add:{gems:3,hp:-1},options:[{text:"🏃 Escape upstairs",next:"ending"}]},
+    peace_rat:{text:"You offer fish. The Rat King is touched and becomes your ally! -2 fish, +2 gems",icon:"🤝",add:{fish:-2,gems:2},options:[{text:"👑 Claim reward",next:"ending"}]},
+    fight_rat:{text:"You battle the Rat King! Roll: "+Math.ceil(Math.random()*100)+"...",icon:"⚔️",add:{hp:-1,gems:2},options:[{text:"👑 Claim reward",next:"ending"}]},
+    ending:{text:"The Cat King crowns you \"Hero of Cat Castle\" and gives you a golden fish statue!",icon:"🏆",add:{fish:5,gems:1,hp:2},options:[{text:"🔄 Play Again",next:"start"}]}
+  };
+
+  function go(id){
+    var sc=STORY[id];if(!sc)return;
+    // Apply THIS scene's rewards immediately before rendering
+    if(sc.add){
+      if(sc.add.fish){state.fish+=sc.add.fish;if(state.fish<0)state.fish=0}
+      if(sc.add.gems){state.gems+=sc.add.gems;if(state.gems<0)state.gems=0}
+      if(sc.add.hp){state.hp=Math.min(state.maxHp,state.hp+sc.add.hp)}
+    }
+    updateStats();
+    if(state.hp<=0){
+      document.getElementById('stage').innerHTML='<span class="stage-icon">💀</span><div class="stage-text">You ran out of energy! Your adventure ends here.</div><div class="stage-options"><button class="stage-btn start" onclick="window.go(\'start\')">🔄 Try Again</button></div>';
+      state={fish:0,gems:0,hp:5};
+      return;
+    }
+    // Filter options by gem requirement
+    var validOptions=sc.options.filter(function(o){return !o.gems||state.gems>=o.gems});
+    var html='<span class="stage-icon">'+sc.icon+'</span><div class="stage-text">'+sc.text+'</div><div class="stage-options">';
+    for(var i=0;i<validOptions.length;i++){
+      html+='<button class="stage-btn'+(id==='start'?' start':'')+'" onclick="window.go(\''+validOptions[i].next+'\')">'+validOptions[i].text+'</button>';
+    }
+    html+='</div>';
+    document.getElementById('stage').innerHTML=html;
+  }
+  function updateStats(){
+    var pct=Math.max(0,(state.hp/state.maxHp)*100);
+    var fill=document.getElementById('hpFill');
+    fill.style.width=pct+'%';
+    fill.style.background=state.hp<=2?'var(--red)':state.hp<=3?'var(--gold)':'var(--green)';
+    document.getElementById('fishVal').textContent='🐟 '+state.fish;
+    document.getElementById('gemVal').textContent='💎 '+state.gems;
+    document.getElementById('hpDisplay').textContent='❤️ '+state.hp;
+  }
+  window.go=go;
+  go('start');
+})();
+</script>
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();</script>
+</body>
+</html>

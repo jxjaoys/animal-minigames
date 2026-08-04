@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Animal Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0d1117; --card-bg: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e; --accent: #58a6ff; --green: #3fb950; --gold: #f5c518; --purple: #a371f7; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Chewy', cursive; min-height: 100vh; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
+.page { max-width: 600px; width: 100%; padding: 32px 24px; }
+.back-btn { display: inline-block; padding: 10px 20px; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; color: var(--text-dim); text-decoration: none; font-size: 15px; transition: all 0.2s; margin-bottom: 28px; }
+.back-btn:hover { background: rgba(255,255,255,0.1); border-color: #666; color: var(--text); }
+.header { text-align: center; margin-bottom: 32px; }
+.header h1 { font-size: 38px; font-weight: 800; background: linear-gradient(135deg, var(--purple), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.header p { font-size: 15px; color: var(--text-dim); margin-top: 6px; }
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--purple); border-radius: 2px; transition: width 0.4s ease; }
+.trivia-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 32px 28px; text-align: center; transition: border-color 0.3s; position: relative; }
+.trivia-card:hover { border-color: var(--purple); }
+.q-counter { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.trivia-q { font-size: 22px; font-weight: 700; margin-bottom: 24px; line-height: 1.5; }
+.trivia-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; margin: 0 auto; }
+.trivia-opt { padding: 14px 18px; border-radius: 14px; border: 2px solid var(--border); background: transparent; color: var(--text); font-family: 'Chewy', cursive; font-size: 17px; cursor: pointer; transition: all 0.2s; }
+.trivia-opt:hover { border-color: var(--accent); background: rgba(88,166,255,0.08); }
+.trivia-opt.correct { border-color: var(--green) !important; background: rgba(63,185,80,0.15) !important; color: #7ee787 !important; }
+.trivia-opt.wrong { border-color: #f85149 !important; background: rgba(248,81,73,0.1) !important; color: #f85149 !important; }
+.trivia-opt:disabled { pointer-events: none; }
+.trivia-feedback { margin-top: 20px; font-size: 16px; min-height: 28px; line-height: 1.5; }
+.trivia-next { margin-top: 18px; padding: 12px 28px; border-radius: 12px; border: none; background: var(--purple); color: #fff; font-family: 'Chewy', cursive; font-size: 17px; cursor: pointer; transition: all 0.2s; display: none; }
+.trivia-next:hover { opacity: 0.85; transform: translateY(-2px); }
+.trivia-next.show { display: inline-block; }
+.trivia-score { margin-top: 16px; font-size: 15px; color: var(--text-dim); }
+.trivia-score span { color: var(--gold); font-weight: 700; }
+.cycle-notice { font-size: 12px; color: #6e7681; margin-top: 12px; }
+.comp-top{display:flex;justify-content:center;align-items:center;gap:24px;margin-bottom:12px;padding:10px;background:var(--card-bg);border:2px solid var(--border);border-radius:14px}
+.comp-p{text-align:center;min-width:80px}.comp-p .cp-icon{font-size:32px}.comp-p .cp-name{font-size:11px;color:var(--text-dim)}.comp-p .cp-score{font-size:22px;font-weight:800;color:var(--gold)}
+.comp-vs{font-size:20px;font-weight:800;color:var(--text-dim)}
+.bot-think{font-size:12px;color:#555;margin-top:4px;min-height:18px}
+.bot-think.think{color:var(--accent);animation:blink .5s infinite}@keyframes blink{50%{opacity:0}}
+.mode-toggle{margin-bottom:12px;display:flex;gap:10px;justify-content:center}
+.mode-btn2{padding:8px 20px;border-radius:10px;border:2px solid var(--border);background:var(--card-bg);color:var(--text-dim);font-family:'Chewy',cursive;font-size:14px;cursor:pointer;transition:all .2s}
+.mode-btn2:hover{border-color:var(--accent)}.mode-btn2.active{border-color:var(--gold);color:var(--gold)}
+.mode-btn2.comp-active{border-color:#e94560;color:#e94560}
+.comp-end-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}}
+.comp-end-card{background:var(--card-bg);border:2px solid var(--border);border-radius:20px;padding:32px 24px;max-width:380px;width:90%;text-align:center;animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}@keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.comp-end-icon{font-size:64px;margin-bottom:10px}
+.comp-end-msg{font-size:22px;font-weight:800;margin:8px 0}
+.comp-end-detail{font-size:14px;color:var(--text-dim);line-height:1.5;margin:8px 0}
+.comp-end-btn{padding:12px 28px;border-radius:12px;border:2px solid var(--accent);background:rgba(88,166,255,.1);color:var(--accent);font-family:'Chewy',cursive;font-size:16px;cursor:pointer;margin:4px}
+.comp-end-btn:hover{background:rgba(88,166,255,.2)}
+@media (max-width: 450px) { .trivia-options { grid-template-columns: 1fr; } .comp-p .cp-score{font-size:18px} }
+
+/* ── Music Player ── */
+.music-btn {
+  position: fixed; top: 16px; left: 16px; z-index: 160;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2); background: rgba(22,27,34,0.85);
+  color: #fff; font-size: 20px; cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.music-btn:hover { border-color: var(--accent, #58a6ff); background: rgba(22,27,34,0.95); transform: scale(1.08); }
+.music-btn.playing { border-color: #3fb950; box-shadow: 0 0 16px rgba(63,185,80,0.35); animation: musicGlow 2s ease-in-out infinite; }
+@keyframes musicGlow { 0%,100% { box-shadow: 0 0 12px rgba(63,185,80,0.3); } 50% { box-shadow: 0 0 24px rgba(63,185,80,0.55); } }
+.music-panel {
+  position: fixed; top: 72px; left: 16px; z-index: 159;
+  background: rgba(22,27,34,0.95); border: 2px solid var(--border, #30363d);
+  border-radius: 16px; padding: 18px; width: 300px;
+  display: none; backdrop-filter: blur(12px);
+  animation: slideDown 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+.music-panel.show { display: block; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+.music-search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.music-search-input {
+  flex: 1; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--border, #30363d); background: var(--card-bg, #161b22);
+  color: var(--text, #e6edf3); font-family: 'Chewy', cursive; font-size: 14px;
+  outline: none;
+}
+.music-search-input:focus { border-color: var(--accent, #58a6ff); }
+.music-search-input::placeholder { color: var(--text-dim, #8b949e); font-size: 13px; }
+.music-search-btn {
+  padding: 10px 16px; border-radius: 10px; border: none;
+  background: #1DB954; color: #fff; font-family: 'Chewy', cursive;
+  font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.music-search-btn:hover { background: #1ed760; }
+.music-results { max-height: 320px; overflow-y: auto; }
+.music-result-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 10px; cursor: pointer;
+  transition: all 0.15s; margin-bottom: 4px;
+}
+.music-result-item:hover { background: rgba(255,255,255,0.06); }
+.music-result-item.playing { background: rgba(29,185,84,0.12); border: 1px solid rgba(29,185,84,0.3); }
+.music-result-art { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #1a1e26; }
+.music-result-info { flex: 1; min-width: 0; }
+.music-result-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-result-artist { font-size: 11px; color: var(--text-dim, #8b949e); }
+.music-result-play { font-size: 16px; flex-shrink: 0; opacity: 0.6; }
+.music-result-item:hover .music-result-play { opacity: 1; }
+.music-close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #666; font-size: 16px; cursor: pointer; font-family: 'Chewy', cursive; }
+.music-close:hover { color: #f85149; }
+.music-now-playing { font-size: 12px; color: #3fb950; margin-top: 8px; display: none; }
+.music-now-playing.show { display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  <div class="header">
+    <h1>🧠 Animal Trivia</h1>
+    <p>40 questions — how many can you get right?</p>
+    <div class="mode-toggle" id="modeToggle">
+      <button class="mode-btn2 active" id="soloBtn" onclick="setMode('solo')">🧠 Solo</button>
+      <button class="mode-btn2" id="compBtn" onclick="setMode('compete')">🏆 Compete</button>
+      <a href="animal-compete.html" style="color:var(--text-dim);text-decoration:none;font-size:12px;padding:8px">🏆 Hub</a>
+    </div>
+  </div>
+  <div class="comp-top" id="compTop" style="display:none">
+    <div class="comp-p"><span class="cp-icon">🐱</span><div class="cp-name">You</div><div class="cp-score" id="compYou">0</div></div>
+    <div class="comp-vs">VS</div>
+    <div class="comp-p"><span class="cp-icon">🤖</span><div class="cp-name">Bot</div><div class="cp-score" id="compBot">0</div></div>
+  </div>
+  <div class="bot-think" id="botThink"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="trivia-card">
+    <div class="q-counter" id="qCounter"></div>
+    <div class="trivia-q" id="triviaQ"></div>
+    <div class="trivia-options" id="triviaOpts"></div>
+    <div class="trivia-feedback" id="triviaFeedback"></div>
+    <button class="trivia-next" id="triviaNext" onclick="nextTrivia()">Next Question ▶</button>
+    <div class="trivia-score">Score: <span id="triviaScore">0</span> / <span id="triviaTotal">0</span></div>
+    <div class="cycle-notice" id="cycleNotice"></div>
+  </div>
+</div>
+<script>
+const trivia = [
+  { q: "What is the fastest land animal?", opts: ["Cheetah", "Lion", "Horse", "Greyhound"], ans: 0, fact: "Cheetahs can reach speeds up to 75 mph (120 km/h) in short bursts!" },
+  { q: "How many hearts does an octopus have?", opts: ["1", "2", "3", "4"], ans: 2, fact: "An octopus has three hearts — two pump blood to the gills and one pumps it to the rest of the body!" },
+  { q: "Which animal can sleep standing up?", opts: ["Elephant", "Horse", "Flamingo", "All of them"], ans: 2, fact: "Flamingos sleep standing on one leg. Horses and elephants can doze standing too, but flamingos are the most famous!" },
+  { q: "What color is a polar bear's skin?", opts: ["White", "Pink", "Black", "Gray"], ans: 2, fact: "A polar bear's skin is actually black — it helps absorb heat from the sun. Their fur only appears white!" },
+  { q: "Which bird can fly backwards?", opts: ["Eagle", "Hummingbird", "Owl", "Parrot"], ans: 1, fact: "Hummingbirds are the only birds that can fly backwards, upside down, and hover in place!" },
+  { q: "How long can a snail sleep?", opts: ["A few hours", "A day", "Up to 3 years", "They don't sleep"], ans: 2, fact: "Snails can sleep for up to 3 years! They hibernate during dry or cold periods to conserve moisture." },
+  { q: "What animal has the largest eyes in the world?", opts: ["Blue Whale", "Giant Squid", "Elephant", "Ostrich"], ans: 1, fact: "The giant squid has the largest eyes — up to 10 inches (25 cm) in diameter, the size of dinner plates!" },
+  { q: "A group of flamingos is called a...", opts: ["Herd", "Flock", "Flamboyance", "Gaggle"], ans: 2, fact: "A group of flamingos is called a 'flamboyance' — very fitting for these pink birds!" },
+  { q: "Which animal never drinks water?", opts: ["Camel", "Kangaroo Rat", "Desert Lizard", "Scorpion"], ans: 1, fact: "The kangaroo rat can survive its entire life without drinking a single drop of water — it gets all moisture from the seeds it eats!" },
+  { q: "How many noses does a slug have?", opts: ["1", "2", "3", "4"], ans: 3, fact: "Slugs have four noses (tentacles)! The upper two sense light and the lower two sense smells." },
+  { q: "What is the largest mammal on Earth?", opts: ["Elephant", "Blue Whale", "Giraffe", "Hippopotamus"], ans: 1, fact: "The blue whale is the largest animal ever known — up to 100 feet long and 200 tons!" },
+  { q: "How many legs does a spider have?", opts: ["6", "8", "10", "12"], ans: 1, fact: "All spiders have 8 legs. Insects have 6 — that's an easy way to tell them apart!" },
+  { q: "What is a baby kangaroo called?", opts: ["Cub", "Joey", "Pup", "Fawn"], ans: 1, fact: "A baby kangaroo is called a joey. It lives in its mother's pouch for about 8 months after birth!" },
+  { q: "Which bird lays the largest egg?", opts: ["Eagle", "Ostrich", "Penguin", "Albatross"], ans: 1, fact: "The ostrich lays the largest egg of any living bird — about 6 inches long and weighing up to 3 pounds!" },
+  { q: "How many teeth can a shark go through in a lifetime?", opts: ["Hundreds", "Thousands", "Tens of thousands", "Over a million"], ans: 2, fact: "Sharks can go through over 30,000 teeth in a lifetime — they constantly lose and regrow them!" },
+  { q: "What animal is known as the 'king of the jungle'?", opts: ["Tiger", "Lion", "Gorilla", "Jaguar"], ans: 1, fact: "Lions are called the king of the jungle — but they actually live in grasslands and savannas, not jungles!" },
+  { q: "How do dolphins sleep?", opts: ["Both eyes closed", "One eye open", "Underwater", "They don't sleep"], ans: 1, fact: "Dolphins sleep with one eye open! Only half of their brain sleeps at a time so they keep surfacing to breathe." },
+  { q: "What is the smallest bird in the world?", opts: ["Sparrow", "Bee Hummingbird", "Finch", "Wren"], ans: 1, fact: "The bee hummingbird is the world's smallest bird — weighing less than a penny at just 1.6 grams!" },
+  { q: "Which animal has the longest migration?", opts: ["Monarch Butterfly", "Arctic Tern", "Humpback Whale", "Wildebeest"], ans: 1, fact: "The Arctic tern migrates from the Arctic to Antarctica and back — up to 44,000 miles every year!" },
+  { q: "A group of crows is called a...", opts: ["Flock", "Murder", "Gang", "Herd"], ans: 1, fact: "A group of crows is called a 'murder' — one of the spookiest animal group names!" },
+  { q: "How many bones does a shark have?", opts: ["206", "0", "100", "32"], ans: 1, fact: "Sharks have zero bones! Their skeleton is made entirely of cartilage — the same material as your ears and nose." },
+  { q: "A group of jellyfish is called a...", opts: ["School", "Smack", "Blob", "Colony"], ans: 1, fact: "A group of jellyfish is called a 'smack' — though they're also sometimes called a bloom or swarm!" },
+  { q: "Which animal has the strongest bite force?", opts: ["Lion", "Great White Shark", "Saltwater Crocodile", "Hippopotamus"], ans: 2, fact: "The saltwater crocodile has the strongest bite — over 3,700 PSI, more than any other animal!" },
+  { q: "How do honeybees tell others where food is?", opts: ["Buzzing", "Dancing", "Scent trails", "Antenna taps"], ans: 1, fact: "Honeybees do a 'waggle dance' to communicate the direction and distance to flowers!" },
+  { q: "What color is a flamingo chick when born?", opts: ["Pink", "White", "Gray", "Black"], ans: 2, fact: "Flamingo chicks are born gray or white. They turn pink from eating algae and shrimp rich in carotenoids!" },
+  { q: "Which tiny animal can survive in outer space?", opts: ["Cockroach", "Tardigrade", "Ant", "Bacteria"], ans: 1, fact: "Tardigrades (water bears) can survive the vacuum of space, extreme radiation, and temperatures from -328°F to 300°F!" },
+  { q: "How many hearts does an earthworm have?", opts: ["0", "1", "5", "8"], ans: 2, fact: "Earthworms have 5 pairs of heart-like structures called aortic arches — essentially 5 hearts!" },
+  { q: "What is the loudest animal on Earth?", opts: ["Lion", "Howler Monkey", "Sperm Whale", "Elephant"], ans: 2, fact: "The sperm whale's clicks can reach 230 decibels — louder than a jet engine!" },
+  { q: "Which mammal lays eggs?", opts: ["Penguin", "Platypus", "Turtle", "Snake"], ans: 1, fact: "The platypus and echidna are the only mammals that lay eggs — they're called monotremes!" },
+  { q: "How long can a camel go without water?", opts: ["3 days", "1 week", "2 weeks", "1 month"], ans: 2, fact: "Camels can survive up to 2 weeks without water in the desert — their humps store fat, not water!" },
+  { q: "What animal has the longest tongue relative to body?", opts: ["Frog", "Chameleon", "Anteater", "Woodpecker"], ans: 1, fact: "The chameleon's tongue can be twice its body length! It shoots out in 0.07 seconds to catch prey." },
+  { q: "A group of owls is called a...", opts: ["Hoot", "Parliament", "Wisdom", "All of these"], ans: 3, fact: "A group of owls can be called a parliament, a wisdom, a study, or a stare — all very scholarly!" },
+  { q: "Which animal has blue blood?", opts: ["Frog", "Octopus", "Snake", "Lizard"], ans: 1, fact: "Octopuses have blue blood — they use copper-based hemocyanin instead of iron-based hemoglobin!" },
+  { q: "What is the deadliest animal to humans?", opts: ["Shark", "Snake", "Mosquito", "Crocodile"], ans: 2, fact: "Mosquitoes kill over 700,000 people per year by spreading diseases — far more than any other animal!" },
+  { q: "How do sea otters keep from drifting apart while sleeping?", opts: ["Nests", "Hold hands", "Tie seaweed", "B and C"], ans: 3, fact: "Sea otters hold hands AND wrap themselves in kelp while sleeping — one of the cutest animal facts!" },
+  { q: "What animal has the best sense of smell?", opts: ["Dog", "Bear", "Elephant", "Shark"], ans: 2, fact: "Elephants have about 2,000 genes for smell — the best sense of smell in the animal kingdom!" },
+  { q: "How fast can a woodpecker peck?", opts: ["5/sec", "10/sec", "20/sec", "30/sec"], ans: 2, fact: "Woodpeckers can peck up to 20 times per second! Their skulls have shock-absorbing structures to protect their brains." },
+  { q: "Which animal has a fingerprint so similar to humans it can confuse crime scenes?", opts: ["Monkey", "Koala", "Raccoon", "Lemur"], ans: 1, fact: "Koalas have fingerprints nearly identical to humans — even under a microscope they're hard to tell apart!" },
+  { q: "How far away can a wolf's howl be heard?", opts: ["1 mile", "5 miles", "10 miles", "20 miles"], ans: 2, fact: "A wolf's howl can be heard up to 10 miles away in open terrain, helping pack members communicate over vast distances!" },
+  { q: "What percentage of the Earth's oxygen comes from the ocean?", opts: ["20%", "35%", "50%+", "80%+"], ans: 2, fact: "Over 50% of Earth's oxygen comes from the ocean — produced by phytoplankton, tiny plant-like organisms!" },
+];
+
+let triviaScore = 0, triviaTotal = 0, triviaAnswered = false;
+let questionOrder = [], currentQIndex = 0;
+
+// Compete mode
+let gameMode = 'solo';
+let compYou = 0, compBot = 0, compTarget = 10, compLocked = false, compTimer = null;
+let compActive = false;
+
+(function initMode(){
+  if(window.location.search.indexOf('mode=compete')>=0){
+    gameMode = 'compete';
+    compTarget = 10;
+  }
+  // Wait for DOM before setting up compete UI
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){
+      if(gameMode==='compete')setMode('compete');
+    });
+  } else {
+    if(gameMode==='compete')setMode('compete');
+  }
+})();
+
+function setMode(m){
+  gameMode = m;
+  document.getElementById('soloBtn').className = 'mode-btn2' + (m==='solo'?' active':'');
+  document.getElementById('compBtn').className = 'mode-btn2' + (m==='compete'?' comp-active active':'');
+  document.getElementById('compTop').style.display = m==='compete'?'flex':'none';
+  document.getElementById('botThink').textContent = '';
+  if(m==='compete'&&!compActive){compYou=0;compBot=0;compActive=true;updateCompScores()}
+  if(m==='solo'){compActive=false;clearTimeout(compTimer)}
+  // Reset and reload
+  scrambleReload();
+}
+
+function scrambleReload(){
+  triviaScore=0;triviaTotal=0;triviaAnswered=false;
+  document.getElementById('triviaScore').textContent='0';
+  document.getElementById('triviaTotal').textContent='0';
+  questionOrder=newShuffledOrder();currentQIndex=0;
+  loadQuestion();
+}
+
+function updateCompScores(){
+  document.getElementById('compYou').textContent=compYou;
+  document.getElementById('compBot').textContent=compBot;
+  if(compYou>=compTarget||compBot>=compTarget)endComp();
+}
+
+function botAnswer(ans){
+  var btns=optsEl.querySelectorAll('.trivia-opt');
+  if(compLocked||!compActive)return;
+  var botPick=Math.random()<0.55?ans:Math.floor(Math.random()*4);
+  if(botPick===ans){compBot++;document.getElementById('botThink').textContent='🤖 Bot got it!';document.getElementById('botThink').className='bot-think'}
+  else{document.getElementById('botThink').textContent='🤖 Bot guessed wrong!';document.getElementById('botThink').className='bot-think'}
+  updateCompScores();
+  if(gameMode==='compete'&&!triviaAnswered){
+    btns.forEach(function(b,i){b.disabled=true;if(i===ans)b.classList.add('correct')});
+    triviaAnswered=true;
+    nextEl.classList.add('show');
+  }
+}
+
+function endComp(){
+  compActive=false;clearTimeout(compTimer);
+  var won=compYou>compBot;
+  localStorage.setItem('compResult',JSON.stringify({won:won,game:'trivia'}));
+  var o=document.createElement('div');o.className='comp-end-overlay';
+  o.innerHTML='<div class="comp-end-card"><span class="comp-end-icon">'+(won?'🎉':'😿')+'</span><div class="comp-end-msg" style="color:'+(won?'var(--green)':'var(--red)')+'">'+(won?'You Won!':'Bot Wins!')+'</div><div class="comp-end-detail">You: <b>'+compYou+'</b> | Bot: <b>'+compBot+'</b><br>First to '+compTarget+'!</div><button class="comp-end-btn" onclick="compYou=0;compBot=0;compActive=true;updateCompScores();this.closest(\'.comp-end-overlay\').remove();scrambleReload()">🔄 Play Again</button><a href="animal-compete.html" class="comp-end-btn" style="display:block;text-decoration:none;border-color:var(--gold);color:var(--gold);background:rgba(245,197,24,.1)">🏆 Compete Hub</a></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click',function(e){if(e.target===o)o.remove()});
+}
+
+const qEl = document.getElementById('triviaQ');
+const optsEl = document.getElementById('triviaOpts');
+const fbEl = document.getElementById('triviaFeedback');
+const nextEl = document.getElementById('triviaNext');
+const scoreEl = document.getElementById('triviaScore');
+const totalEl = document.getElementById('triviaTotal');
+const qCounter = document.getElementById('qCounter');
+const progressFill = document.getElementById('progressFill');
+const cycleNotice = document.getElementById('cycleNotice');
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function newShuffledOrder() {
+  const indices = Array.from({length: trivia.length}, (_, i) => i);
+  const shuffled = shuffle(indices);
+  // Ensure last question of previous cycle isn't first of new cycle
+  if (questionOrder.length > 0 && shuffled[0] === questionOrder[questionOrder.length - 1]) {
+    // Swap first with a random other position
+    const swapWith = 1 + Math.floor(Math.random() * (shuffled.length - 1));
+    [shuffled[0], shuffled[swapWith]] = [shuffled[swapWith], shuffled[0]];
+  }
+  return shuffled;
+}
+
+function loadQuestion() {
+  if (currentQIndex >= questionOrder.length) {
+    // Append another shuffled cycle
+    questionOrder = questionOrder.concat(newShuffledOrder());
+    cycleNotice.textContent = '🔄 Completed all 40 questions — reshuffling!';
+  }
+
+  const idx = questionOrder[currentQIndex];
+  const t = trivia[idx];
+  triviaAnswered = false;
+  qCounter.textContent = 'Question ' + (currentQIndex + 1) + ' / 40';
+  qEl.textContent = t.q;
+  fbEl.textContent = '';
+  nextEl.classList.remove('show');
+  cycleNotice.textContent = '';
+  progressFill.style.width = ((currentQIndex % 40) / 40 * 100) + '%';
+  optsEl.innerHTML = t.opts.map((o, i) =>
+    '<button class="trivia-opt" onclick="answerTrivia(' + i + ')">' + o + '</button>'
+  ).join('');
+  // Compete mode: bot tries to answer after delay
+  if(gameMode==='compete'&&compActive){
+    document.getElementById('botThink').textContent='🤖 Bot is thinking...';
+    document.getElementById('botThink').className='bot-think think';
+    var ans=t.ans;
+    compTimer=setTimeout(function(){botAnswer(ans)},1500+Math.random()*2000);
+  }
+}
+
+function answerTrivia(idx) {
+  if (triviaAnswered || compLocked) return;
+  triviaAnswered = true;
+  if(compTimer)clearTimeout(compTimer);
+  triviaTotal++;
+  const t = trivia[questionOrder[currentQIndex]];
+  if (!t) return;
+  const btns = optsEl.querySelectorAll('.trivia-opt');
+  btns.forEach((b, i) => { b.disabled = true; if (i === t.ans) b.classList.add('correct'); });
+  if (idx === t.ans) {
+    triviaScore++; questSend({ triviaAnswered: 1 });
+    if(gameMode==='compete'){compYou++;updateCompScores();document.getElementById('botThink').textContent='✅ You got it!';document.getElementById('botThink').className='bot-think'}
+    fbEl.innerHTML = '✅ <span style="color:#7ee787">Correct!</span> ' + t.fact;
+  } else {
+    btns[idx].classList.add('wrong');
+    fbEl.innerHTML = '❌ <span style="color:#f85149">Wrong!</span> The answer is <strong>' + t.opts[t.ans] + '</strong>. ' + t.fact;
+  }
+  scoreEl.textContent = triviaScore;
+  totalEl.textContent = triviaTotal;
+  progressFill.style.width = ((currentQIndex % 40) / 40 * 100) + '%';
+  nextEl.classList.add('show');
+}
+
+function nextTrivia() {
+  if(compTimer)clearTimeout(compTimer);
+  if(gameMode==='compete'&&compActive){document.getElementById('botThink').textContent='';document.getElementById('botThink').className='bot-think'}
+  currentQIndex++;
+  loadQuestion();
+}
+
+// Initialize with full shuffled order
+questionOrder = newShuffledOrder();
+loadQuestion();
+</script>
+
+<button id="removeThemeBtn" onclick="var b=document.getElementById('removeThemeBtn');if(b.textContent==='🚫 Remove Theme'){b.textContent='❓ Are you sure?';b.style.borderColor='#f85149';b.style.color='#f85149'}else{var el=document.querySelector('style[id^=theme-]');if(el)el.remove();localStorage.removeItem('activeTheme');localStorage.removeItem('activeThemeCSS');if(b)b.remove()}" style="position:fixed;top:16px;left:70px;z-index:161;padding:8px 14px;border-radius:10px;border:1px solid #666;background:rgba(22,27,34,0.85);color:#999;font-family:Chewy,cursive;font-size:12px;cursor:pointer;display:none;backdrop-filter:blur(8px);">🚫 Remove Theme</button>
+
+<!-- 🎵 Music Button -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusicPanel()" title="Music">🎵</button>
+<div class="music-panel" id="musicPanel">
+  <button class="music-close" id="musicClose" onclick="toggleMusicPanel()">✕</button>
+  <div class="music-search-row">
+    <input type="text" class="music-search-input" id="musicSearchInput" placeholder="Search a song or artist..." autocomplete="off">
+    <button class="music-search-btn" onclick="searchMusic()">🔍</button>
+  </div>
+  <div class="music-results" id="musicResults"></div>
+  <div class="music-now-playing" id="musicNowPlaying"></div>
+  <audio id="musicAudio" style="display:none"></audio>
+</div>
+
+<script>
+// ── Music Player ──
+var currentTrackUrl = '';
+var trackList = [];        // { url, name, artist, artwork }
+var currentTrackIdx = -1;
+
+function toggleMusicPanel() {
+  var panel = document.getElementById('musicPanel');
+  panel.classList.toggle('show');
+}
+
+async function searchMusic() {
+  var q = document.getElementById('musicSearchInput').value.trim();
+  if (!q) return;
+  var results = document.getElementById('musicResults');
+  results.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);">🔍 Searching...</div>';
+  try {
+    var res = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&limit=15');
+    var data = await res.json();
+    if (!data.results || data.results.length === 0) {
+      results.innerHTML = '<div style="text-align:center;padding:20px;color:#f85149;">No songs found for "' + q + '"</div>';
+      return;
+    }
+    trackList = data.results.map(function(s) {
+      return { url: s.previewUrl, name: s.trackName, artist: s.artistName, artwork: s.artworkUrl100 };
+    });
+    currentTrackIdx = trackList.findIndex(function(t) { return t.url === currentTrackUrl; });
+
+    results.innerHTML = trackList.map(function(song, i) {
+      var isPlaying = currentTrackUrl === song.url;
+      return '<div class="music-result-item' + (isPlaying ? ' playing' : '') + '" onclick="playTrackIdx(' + i + ')">' +
+        '<img class="music-result-art" src="' + (song.artwork || '') + '" alt="" onerror="this.style.display=\'none\'">' +
+        '<div class="music-result-info"><div class="music-result-title">' + song.name + '</div><div class="music-result-artist">' + song.artist + '</div></div>' +
+        '<span class="music-result-play">' + (isPlaying ? '🎵' : '▶') + '</span>' +
+      '</div>';
+    }).join('');
+  } catch(e) {
+    results.innerHTML = '<div style="text-align:center;padding:20px;color:#f85149;">Something went wrong. Try again!</div>';
+  }
+}
+
+function playTrackIdx(i) {
+  if (i < 0 || i >= trackList.length) return;
+  var song = trackList[i];
+  var audio = document.getElementById('musicAudio');
+  var np = document.getElementById('musicNowPlaying');
+  var btn = document.getElementById('musicBtn');
+  if (currentTrackUrl === song.url && !audio.paused) {
+    audio.pause();
+    return;
+  }
+  currentTrackUrl = song.url;
+  questSend({ songsPlayed: 1 });
+  currentTrackIdx = i;
+  audio.src = song.url;
+  audio.play().catch(function(){});
+  var total = trackList.length;
+  np.innerHTML = '🎵 <strong>' + song.name + '</strong> — ' + song.artist + ' <span style="opacity:0.6;font-size:11px;">(' + (i+1) + '/' + total + ')</span>';
+  np.classList.add('show');
+  // Save to localStorage for cross-page persistence
+  localStorage.setItem('music_now', JSON.stringify({
+    trackIdx: i, trackList: trackList, timestamp: Date.now(), query: document.getElementById('musicSearchInput').value.trim()
+  }));
+  renderTrackHighlight();
+}
+
+function playNext() {
+  if (trackList.length === 0) return;
+  currentTrackIdx = (currentTrackIdx + 1) % trackList.length;
+  playTrackIdx(currentTrackIdx);
+}
+
+function renderTrackHighlight() {
+  var items = document.querySelectorAll('.music-result-item');
+  items.forEach(function(item, i) {
+    item.classList.remove('playing');
+    var span = item.querySelector('.music-result-play');
+    if (span) span.textContent = '▶';
+  });
+  if (currentTrackIdx >= 0 && items[currentTrackIdx]) {
+    items[currentTrackIdx].classList.add('playing');
+    var s = items[currentTrackIdx].querySelector('.music-result-play');
+    if (s) s.textContent = '🎵';
+  }
+}
+
+// Auto-advance when track ends
+document.getElementById('musicAudio').addEventListener('ended', function() {
+  playNext();
+});
+
+document.getElementById('musicAudio').addEventListener('play', function() {
+  document.getElementById('musicBtn').classList.add('playing');
+  document.getElementById('musicBtn').textContent = '🎶';
+});
+
+document.getElementById('musicAudio').addEventListener('pause', function() {
+  if (!currentTrackUrl) {
+    document.getElementById('musicBtn').classList.remove('playing');
+    document.getElementById('musicBtn').textContent = '🎵';
+  }
+  localStorage.setItem('music_now', JSON.stringify({
+    trackIdx: currentTrackIdx, trackList: trackList, timestamp: Date.now(), query: document.getElementById('musicSearchInput').value.trim()
+  }));
+});
+
+// Resume music across pages
+(function resumeMusic() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('music_now'));
+    if (!saved || !saved.trackList || !saved.trackList[saved.trackIdx]) return;
+    // Only resume if set within the last 10 seconds (means user just navigated)
+    if (Date.now() - saved.timestamp > 10000) {
+      localStorage.removeItem('music_now');
+      return;
+    }
+    trackList = saved.trackList;
+    currentTrackIdx = saved.trackIdx;
+    currentTrackUrl = saved.trackList[saved.trackIdx].url;
+    if (saved.query) {
+      document.getElementById('musicSearchInput').value = saved.query;
+    }
+    var audio = document.getElementById('musicAudio');
+    audio.src = currentTrackUrl;
+    audio.play().then(function() {
+      var song = trackList[currentTrackIdx];
+      var np = document.getElementById('musicNowPlaying');
+      np.innerHTML = '🎵 <strong>' + song.name + '</strong> — ' + song.artist + ' <span style="opacity:0.6;font-size:11px;">(' + (currentTrackIdx+1) + '/' + trackList.length + ')</span>';
+      np.classList.add('show');
+    }).catch(function(){});
+  } catch(e) {}
+})();
+
+document.getElementById('musicSearchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') searchMusic();
+});
+</script>
+
+<script>
+// ── Shared wallpaper ──
+(function(){
+  var wp = localStorage.getItem('animalWallpaper');
+  if (wp) {
+    document.body.style.backgroundImage = 'url(' + wp + ')';
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundBlendMode = 'darken';
+    document.body.style.backgroundColor = 'rgba(0,0,0,0.65)';
+    var rmBtn = document.createElement('button');
+    rmBtn.textContent = '✕ Remove Wallpaper';
+    rmBtn.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer;transition:all 0.2s';
+    rmBtn.onmouseover = function(){ this.style.background = 'rgba(248,81,73,0.25)'; this.style.transform = 'translateY(-2px)'; };
+    rmBtn.onmouseout = function(){ this.style.background = 'rgba(248,81,73,0.12)'; this.style.transform = ''; };
+    rmBtn.onclick = function(){
+      document.body.style.backgroundImage = '';
+      document.body.style.backgroundBlendMode = '';
+      document.body.style.backgroundColor = '';
+      localStorage.removeItem('animalWallpaper');
+      rmBtn.remove();
+    };
+    document.body.appendChild(rmBtn);
+  }
+})();
+</script>
+
+
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+
+<script>
+// Send quest progress to quests page
+function questSend(obj) {
+  try {
+    var curr = JSON.parse(localStorage.getItem("questIncoming") || "{}");
+    for (var k in obj) { if (obj.hasOwnProperty(k)) curr[k] = (curr[k] || 0) + obj[k]; }
+    localStorage.setItem("questIncoming", JSON.stringify(curr));
+  } catch(e) {}
+}
+questSend({ gamesOpened: 1 });
+</script>
+<script>
+(function(){if(localStorage.getItem("activeThemeCSS")){var b=document.getElementById("removeThemeBtn");if(b)b.style.display="flex";}})();
+</script>
+
+<script>
+document.addEventListener('click',function(e){var b=document.getElementById('removeThemeBtn');if(b&&e.target!==b&&b.textContent==='❓ Are you sure?'){b.textContent='🚫 Remove Theme';b.style.borderColor='#666';b.style.color='#999';}});
+</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

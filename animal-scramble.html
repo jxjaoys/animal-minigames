@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔤 Animal Scramble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0d1117; --card-bg: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e; --accent: #58a6ff; --green: #3fb950; --gold: #f5c518; --red: #f85149; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Chewy', cursive; min-height: 100vh; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
+.page { max-width: 520px; width: 100%; padding: 32px 24px; text-align: center; }
+.back-btn { display: inline-block; padding: 10px 20px; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; color: var(--text-dim); text-decoration: none; font-size: 15px; transition: all 0.2s; margin-bottom: 28px; }
+.back-btn:hover { background: rgba(255,255,255,0.1); border-color: #666; color: var(--text); }
+.header h1 { font-size: 36px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 6px; }
+.header p { font-size: 14px; color: var(--text-dim); margin-bottom: 8px; }
+.stats-row { display: flex; justify-content: center; gap: 32px; margin-bottom: 16px; }
+.stat { text-align: center; }
+.stat-val { font-size: 22px; font-weight: 800; color: var(--gold); }
+.stat-lbl { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+
+.scramble-box { padding: 20px; background: var(--card-bg); border: 2px solid var(--border); border-radius: 16px; margin-bottom: 16px; }
+.hint-text { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+.scramble-letters { font-size: 38px; letter-spacing: 12px; font-weight: 800; color: var(--text); margin-bottom: 6px; word-break: break-all; }
+.scramble-letters span { display: inline-block; animation: letterShuffle 0.15s ease; }
+@keyframes letterShuffle { 0%{transform:translateY(-8px);opacity:0} 100%{transform:translateY(0);opacity:1} }
+
+.input-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.guess-input { flex: 1; padding: 14px 18px; border-radius: 14px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-family: 'Chewy', cursive; font-size: 20px; text-align: center; outline: none; letter-spacing: 2px; text-transform: uppercase; }
+.guess-input:focus { border-color: var(--accent); }
+.guess-input.correct { border-color: var(--green) !important; background: rgba(63,185,80,0.08) !important; }
+.guess-input.wrong { border-color: var(--red) !important; background: rgba(248,81,73,0.08) !important; animation: shake 0.4s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+
+.submit-btn { padding: 14px 28px; border-radius: 14px; border: none; background: var(--accent); color: #fff; font-family: 'Chewy', cursive; font-size: 18px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.submit-btn:hover { background: #79b8ff; transform: translateY(-1px); }
+
+.feedback { font-size: 16px; min-height: 24px; margin-bottom: 8px; }
+.feedback.correct-fb { color: #7ee787; }
+.feedback.wrong-fb { color: var(--red); }
+
+.fact-reveal { font-size: 13px; color: var(--text-dim); margin-top: 8px; line-height: 1.5; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); display: none; }
+.fact-reveal.show { display: block; animation: factSlideUp 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes factSlideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.timer-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
+.timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.1s linear; }
+.timer-fill.warning { background: var(--gold); }
+.timer-fill.danger { background: var(--red); }
+
+/* Shop */
+.shop-label { font-size: 14px; color: var(--gold); margin-bottom: 8px; margin-top: 4px; }
+.shop-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.shop-item2 { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--card-bg); border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; min-width: 65px; }
+.shop-item2:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(245,197,24,0.15); }
+.shop-item2.owned { border-color: var(--green); opacity: 0.5; cursor: pointer; background: rgba(63,185,80,0.05); }
+.shop-item2.too-expensive { opacity: 0.35; cursor: not-allowed; }
+.shop-item2.too-expensive:hover { border-color: var(--border); transform: none; box-shadow: none; }
+.si-icon { font-size: 26px; }
+.si-name { font-size: 10px; color: var(--text-dim); }
+.si-cost { font-size: 12px; color: var(--gold); font-weight: 700; }
+.si-effect { font-size: 9px; color: var(--text-dim); }
+.shop-item2.owned .si-cost { color: var(--green); }
+.collection-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; min-height: 24px; }
+.collection-row .coll-item { font-size: 22px; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,0.03); cursor: pointer; transition: all 0.2s; }
+.collection-row .coll-item:hover { background: rgba(255,255,255,0.08); }
+.collection-row .coll-item.equipped { border: 2px solid var(--gold); box-shadow: 0 0 10px rgba(245,197,24,0.4); animation: equippedPulse 1.5s ease-in-out infinite; }
+@keyframes equippedPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+.collection-empty { font-size: 12px; color: #555; }
+
+.new-btn { padding: 10px 24px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-family: 'Chewy', cursive; font-size: 16px; cursor: pointer; transition: all 0.2s; }
+.new-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+.toast2 { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #000; padding: 10px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; z-index: 9999; animation: toastIn2 0.3s ease, toastOut2 0.3s ease 2s forwards; pointer-events: none; font-family: 'Chewy', cursive; }
+@keyframes toastIn2 { from{opacity:0;transform:translateX(-50%) translateY(-20px)} }
+@keyframes toastOut2 { to{opacity:0;transform:translateX(-50%) translateY(-10px)} }
+
+@keyframes particleDrift { 0%{opacity:1;transform:translateY(0) rotate(0deg)} 100%{opacity:0;transform:translateY(100vh) rotate(360deg)} }
+
+@media (max-width: 450px) { .scramble-letters { font-size: 28px; letter-spacing: 8px; } .guess-input { font-size: 17px; } .shop-item2 { min-width: 55px; padding: 6px 8px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  <div class="header">
+    <h1>🔤 Animal Scramble</h1>
+    <p>Unscramble the animal word before time runs out!</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="score">0</div><div class="stat-lbl">Score</div></div>
+    <div class="stat"><div class="stat-val" id="streak">0</div><div class="stat-lbl">Streak</div></div>
+    <div class="stat"><div class="stat-val" id="best">-</div><div class="stat-lbl">Best</div></div>
+  </div>
+
+  <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+
+  <div class="scramble-box">
+    <div class="hint-text" id="hint">💡 Loading word...</div>
+    <div class="scramble-letters" id="scrambleLetters"></div>
+  </div>
+
+  <div class="input-row">
+    <input type="text" class="guess-input" id="guessInput" placeholder="Type the word..." autocomplete="off" autofocus>
+    <button class="submit-btn" onclick="checkGuess()">✓</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+  <div class="fact-reveal" id="factReveal"></div>
+
+  <div class="shop-label">🛒 Spend your score:</div>
+  <div class="collection-row" id="collectionRow"><span class="collection-empty">Unlock effects below!</span></div>
+  <div class="shop-row" id="shopRow">
+    <div class="shop-item2" onclick="spendScore(30,'cat')"><span class="si-icon">🐱</span><span class="si-name">Cat Paws</span><span class="si-cost">30</span><span class="si-effect">🐾 trail</span></div>
+    <div class="shop-item2" onclick="spendScore(50,'dog')"><span class="si-icon">🐶</span><span class="si-name">Dog Bones</span><span class="si-cost">50</span><span class="si-effect">🦴 rain</span></div>
+    <div class="shop-item2" onclick="spendScore(75,'fox')"><span class="si-icon">🦊</span><span class="si-name">Fox Fire</span><span class="si-cost">75</span><span class="si-effect">🔥 blaze</span></div>
+    <div class="shop-item2" onclick="spendScore(120,'panda')"><span class="si-icon">🐼</span><span class="si-name">Zen Panda</span><span class="si-cost">120</span><span class="si-effect">🎋 leaves</span></div>
+    <div class="shop-item2" onclick="spendScore(200,'unicorn')"><span class="si-icon">🦄</span><span class="si-name">Unicorn</span><span class="si-cost">200</span><span class="si-effect">🌈 glow</span></div>
+    <div class="shop-item2" onclick="spendScore(500,'champion')"><span class="si-icon">👑</span><span class="si-name">Champion</span><span class="si-cost">500</span><span class="si-effect">✨ sparkle</span></div>
+  </div>
+
+  <button class="new-btn" onclick="skipWord()">🔤 New Word</button>
+</div>
+
+<script>
+// ── Words ──
+var WORDS = [
+  { word: "ELEPHANT", hint: "The largest land animal with a long trunk", fact: "Elephants can weigh up to 14,000 pounds — that's as heavy as 3 cars!" },
+  { word: "GIRAFFE", hint: "Has a very long neck with spots", fact: "A giraffe's neck can be 8 feet long but it only has 7 vertebrae — same as humans!" },
+  { word: "PENGUIN", hint: "A bird that swims but cannot fly", fact: "Emperor penguins dive to 1,800 feet and hold their breath 22 minutes!" },
+  { word: "DOLPHIN", hint: "Smart ocean mammal that clicks and whistles", fact: "Dolphins sleep with one eye open — only half their brain rests at a time!" },
+  { word: "CHEETAH", hint: "The fastest animal on land", fact: "Cheetahs go 0 to 60 mph in 3 seconds — faster than most sports cars!" },
+  { word: "OCTOPUS", hint: "Eight arms, lives in the ocean", fact: "Octopuses have 3 hearts, 9 brains, and blue blood!" },
+  { word: "KANGAROO", hint: "Hops around with a pouch for its baby", fact: "Kangaroos can't walk backwards and can leap 30 feet in a single bound!" },
+  { word: "FLAMINGO", hint: "Tall pink bird that stands on one leg", fact: "Flamingos are born gray and turn pink from eating shrimp!" },
+  { word: "CHAMELEON", hint: "A lizard that changes color", fact: "A chameleon's tongue can be twice its body length and shoots out in 0.07 seconds!" },
+  { word: "BUTTERFLY", hint: "Winged insect that starts as a caterpillar", fact: "Butterflies taste with their feet and some can see ultraviolet light!" },
+  { word: "CROCODILE", hint: "Large reptile with a powerful snapping jaw", fact: "Crocodiles have the strongest bite of any animal — over 3,700 PSI!" },
+  { word: "PORCUPINE", hint: "Covered in sharp pointy quills", fact: "A single porcupine can have over 30,000 quills!" },
+  { word: "JELLYFISH", hint: "Translucent ocean creature that stings", fact: "Jellyfish have no brain, no heart, no bones — survived 500 million years!" },
+  { word: "WOODPECKER", hint: "Bird that taps on trees with its beak", fact: "Woodpeckers peck 20 times/second with built-in skull shock absorbers!" },
+  { word: "ARMADILLO", hint: "Has a hard armored shell", fact: "The nine-banded armadillo always gives birth to identical quadruplets!" },
+  { word: "SEAHORSE", hint: "Tiny ocean fish shaped like a horse", fact: "Male seahorses carry and give birth to babies — the only animal where dad gets pregnant!" },
+  { word: "LOBSTER", hint: "Red ocean creature with large claws", fact: "Lobsters can live 100+ years and never stop growing!" },
+  { word: "OSTRICH", hint: "The biggest bird — it cannot fly", fact: "An ostrich's eye is bigger than its brain!" },
+  { word: "LEOPARD", hint: "A spotted big cat that climbs trees", fact: "Leopards carry prey twice their weight up into trees!" },
+  { word: "PANDA", hint: "Black and white bear that eats bamboo", fact: "Pandas eat 40 pounds of bamboo daily for 12 hours straight!" },
+  { word: "ZEBRA", hint: "Striped horse-like animal from Africa", fact: "No two zebras have the same stripe pattern — unique like fingerprints!" },
+  { word: "GORILLA", hint: "The largest primate, lives in jungles", fact: "Gorillas share 98% of their DNA with humans!" },
+  { word: "HAMSTER", hint: "Small pet rodent that runs on wheels", fact: "Hamsters stuff their cheeks so full they carry half their body weight!" },
+  { word: "RACCOON", hint: "Masked bandit that washes its food", fact: "Raccoons can open jars, turn doorknobs, and remember solutions for years!" },
+  { word: "PEACOCK", hint: "Bird known for its beautiful fan tail", fact: "Only males have the colorful tail — they use it to attract mates!" },
+  { word: "WALRUS", hint: "Large Arctic animal with long tusks", fact: "A walrus can hold its breath underwater for up to 30 minutes!" },
+  { word: "COYOTE", hint: "Wild dog relative that howls at night", fact: "Coyotes can run 40 mph and adapt to almost any environment!" },
+  { word: "IGUANA", hint: "Green lizard that lives in trees", fact: "Iguanas hold their breath 30 minutes and can survive 50-foot falls!" },
+  { word: "SALAMANDER", hint: "Amphibian that looks like a small lizard", fact: "Salamanders regenerate lost limbs, tails, even parts of heart and brain!" },
+  { word: "HUMMINGBIRD", hint: "Tiny bird that hovers and flies backwards", fact: "Wings beat 80 times/second — the only bird that flies backwards!" },
+  { word: "CHIMPANZEE", hint: "Our closest animal relative, uses tools", fact: "Chimps share 98.8% of our DNA and can learn sign language!" },
+  { word: "HIPPOPOTAMUS", hint: "Huge African river animal with a big mouth", fact: "Hippos can't swim — they run along the river bottom!" },
+  { word: "RHINOCEROS", hint: "Large thick-skinned animal with a horn", fact: "A rhino's horn is made of keratin — same as your hair and nails!" },
+  { word: "ALLIGATOR", hint: "Large reptile with a wide U-shaped snout", fact: "Alligators can regrow up to 4,000 teeth in a lifetime!" },
+  { word: "TARANTULA", hint: "Large hairy spider", fact: "Tarantulas can regrow lost legs and live up to 30 years!" },
+  { word: "MEERKAT", hint: "Small desert animal that stands on two legs", fact: "Meerkats take turns as lookouts — teamwork in the desert!" },
+  { word: "PLATYPUS", hint: "Australian animal that lays eggs, duck bill", fact: "One of the only venomous mammals — males have a poisonous spur!" },
+  { word: "PELICAN", hint: "Large water bird with a huge throat pouch", fact: "A pelican's pouch holds 3 gallons — more than its stomach!" },
+  { word: "ANTEATER", hint: "Long-snouted animal that eats ants", fact: "Its tongue is 2 feet long and flicks 150 times per minute!" },
+  { word: "STINGRAY", hint: "Flat ocean fish with a venomous tail", fact: "Stingrays are related to sharks — both have cartilage skeletons!" },
+  { word: "SKUNK", hint: "Black and white animal with smelly spray", fact: "Skunk spray can be smelled 1.5 miles away!" },
+  { word: "PARROT", hint: "Colorful talking bird from the tropics", fact: "Some parrots live 80+ years and can learn to count to 8!" },
+  { word: "BUMBLEBEE", hint: "Fat fuzzy bee that buzzes loudly", fact: "Bumblebees can fly higher than Mount Everest — 18,000 feet!" },
+  { word: "DRAGONFLY", hint: "Insect with four long wings near water", fact: "Dragonflies have a 95% hunt success rate — best predator on Earth!" },
+  { word: "AXOLOTL", hint: "Mexican salamander with baby features", fact: "Axolotls regenerate limbs, brain, heart, and spinal cord!" },
+  { word: "CARIBOU", hint: "Arctic deer also known as reindeer", fact: "Caribou migrate over 3,000 miles every year — longest land migration!" },
+  { word: "WOLVERINE", hint: "Fierce weasel-like animal, cold regions", fact: "Wolverines can take down prey 10 times their size!" },
+  { word: "TAPIR", hint: "Pig-like with a short trunk, jungles", fact: "Tapirs are excellent swimmers and use their noses as snorkels!" },
+  { word: "LEMUR", hint: "Primate from Madagascar, striped tail", fact: "Lemurs evolved into over 100 species on Madagascar alone!" },
+  { word: "EMU", hint: "Large flightless bird from Australia", fact: "Male emus sit on eggs for 8 weeks without eating!" },
+  { word: "LLAMA", hint: "Woolly pack animal from South America", fact: "Llamas learn tasks after just a few repetitions — very smart!" },
+  { word: "PUFFERFISH", hint: "Fish that inflates into a spiky ball", fact: "Pufferfish toxin is 1,200x deadlier than cyanide!" },
+  { word: "MANTIS", hint: "Insect holding front legs like praying", fact: "The only insect that can turn its head 180 degrees!" },
+  { word: "FALCON", hint: "Fast diving bird of prey", fact: "Peregrine falcons dive at 240 mph — fastest animal on Earth!" },
+  { word: "CAPYBARA", hint: "The world's largest rodent, loves water", fact: "Capybaras are so chill that crocodiles hang out with them!" },
+  { word: "ENDANGERED", hint: "At risk of going extinct", fact: "Over 41,000 species are currently threatened with extinction — that's 28% of all assessed species!" },
+  { word: "ORANGUTAN", hint: "Red-haired great ape from Borneo, endangered", fact: "Orangutans are the world's largest tree-dwelling animal — they spend 90% of their lives in the canopy!" },
+  { word: "VAQUITA", hint: "The rarest marine mammal on Earth", fact: "The vaquita porpoise is so rare that fewer than 10 individuals remain — it's the most endangered cetacean!" },
+  { word: "CONSERVATION", hint: "Protecting animals and nature", fact: "Conservation efforts have saved species like the bald eagle, giant panda, and humpback whale from extinction!" },
+  { word: "PANGOLIN", hint: "Scaly anteater — most trafficked animal", fact: "Pangolins are the most illegally trafficked mammal in the world — all 8 species are endangered!" },
+  { word: "SNOWLEOPARD", hint: "Ghost of the mountains, white fur, rare", fact: "Snow leopards are so elusive they're called 'ghost cats' — they live at 18,000 feet in the Himalayas!" },
+];
+
+// ── Game State ──
+var score = 0, streak = 0, gameActive = false, answerLocked = false;
+var bestScore = 0, currentWord = null, timeLeft = 15, timerInterval = null;
+var collection = [];  // bought sticker types: ['cat','dog',...]
+var equipped = '';   // currently active effect type
+
+// Load saved state
+try { bestScore = parseInt(localStorage.getItem('scrambleBest')) || 0; } catch(e) {}
+try { collection = JSON.parse(localStorage.getItem('scrambleColl2') || '[]'); } catch(e) {}
+try { equipped = localStorage.getItem('scrambleEq2') || ''; } catch(e) {}
+updateBest();
+renderCollection();
+renderShop();
+
+// ── Word Logic ──
+function scrambleWord(str) {
+  var arr = str.split('');
+  do {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+  } while (arr.join('') === str && arr.length > 2);
+  return arr;
+}
+
+function newWord() {
+  if (!gameActive) return;
+  answerLocked = false;
+  // Pick 3 random, use the longest
+  var picks = [];
+  for (var c = 0; c < 3; c++) picks.push(WORDS[Math.floor(Math.random() * WORDS.length)]);
+  picks.sort(function(a, b) { return b.word.length - a.word.length; });
+  currentWord = picks[0];
+  // Update display
+  document.getElementById('hint').textContent = '💡 ' + currentWord.hint;
+  document.getElementById('guessInput').maxLength = currentWord.word.length;
+  var letters = scrambleWord(currentWord.word);
+  document.getElementById('scrambleLetters').innerHTML = letters.map(function(l) { return '<span>' + l + '</span>'; }).join('');
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').className = 'guess-input';
+  document.getElementById('guessInput').focus();
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('factReveal').className = 'fact-reveal';
+  // Timer
+  clearInterval(timerInterval);
+  var bonus = currentWord.word.length > 8 ? 5 : (currentWord.word.length > 6 ? 3 : 0);
+  timeLeft = 15 + bonus;
+  updateTimer();
+  timerInterval = setInterval(function() {
+    timeLeft = Math.max(0, timeLeft - 0.1);  // clamp at 0
+    updateTimer();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      streak = 0;
+      document.getElementById('streak').textContent = '0';
+      document.getElementById('guessInput').classList.add('wrong');
+      document.getElementById('feedback').textContent = '⏰ Time up! The word was ' + currentWord.word;
+      document.getElementById('feedback').className = 'feedback wrong-fb';
+      showFact();
+      setTimeout(function() { newWord(); }, 2500);
+    }
+  }, 100);
+}
+
+function updateTimer() {
+  var pct = Math.max(0, (timeLeft / 15) * 100);
+  var fill = document.getElementById('timerFill');
+  fill.style.width = pct + '%';
+  fill.className = 'timer-fill';
+  if (timeLeft < 5) fill.classList.add('danger');
+  else if (timeLeft < 8) fill.classList.add('warning');
+}
+
+// ── Guessing ──
+function checkGuess() {
+  if (!gameActive || !currentWord || answerLocked) return;
+  var guess = document.getElementById('guessInput').value.trim().toUpperCase();
+  var input = document.getElementById('guessInput');
+  if (guess === currentWord.word) {
+    answerLocked = true;  // prevent double-scoring from Enter + button click
+    clearInterval(timerInterval);
+    input.classList.add('correct');
+    var clampedTime = Math.max(0, timeLeft);  // never go negative
+    var wordBonus = currentWord.word.length > 8 ? currentWord.word.length * 3 : (currentWord.word.length > 6 ? currentWord.word.length * 2 : 0);
+    var earned = Math.ceil(clampedTime) + wordBonus;
+    score += earned;
+    streak++;
+    document.getElementById('score').textContent = score;
+    document.getElementById('streak').textContent = streak;
+    document.getElementById('feedback').textContent = '✅ Correct! +' + earned + ' score' + (wordBonus > 0 ? ' (long word bonus!)' : '');
+    document.getElementById('feedback').className = 'feedback correct-fb';
+    showFact();
+    renderShop();
+    updateBest();
+    questSend({ scrambleSolved: 1 });
+    setTimeout(function() { answerLocked = false; newWord(); }, 2200);
+  } else if (guess.length > 0) {
+    input.classList.add('wrong');
+    document.getElementById('feedback').textContent = '❌ Try again!';
+    document.getElementById('feedback').className = 'feedback wrong-fb';
+    setTimeout(function() { input.classList.remove('wrong'); }, 400);
+  }
+}
+
+function skipWord() {
+  if (!gameActive || !currentWord || answerLocked) return;
+  answerLocked = true;
+  clearInterval(timerInterval);
+  streak = 0;
+  document.getElementById('streak').textContent = '0';
+  document.getElementById('feedback').textContent = '⏭ Skipped! Answer: ' + currentWord.word;
+  document.getElementById('feedback').className = 'feedback wrong-fb';
+  showFact();
+  setTimeout(function() { answerLocked = false; newWord(); }, 1800);
+}
+
+function showFact() {
+  var fr = document.getElementById('factReveal');
+  fr.textContent = '📚 ' + currentWord.fact;
+  fr.className = 'fact-reveal show';
+}
+
+function updateBest() {
+  if (score > bestScore) {
+    bestScore = score;
+    localStorage.setItem('scrambleBest', bestScore);
+  }
+  document.getElementById('best').textContent = bestScore > 0 ? bestScore : '-';
+}
+
+// ── Shop ──
+function spendScore(cost, type) {
+  if (collection.indexOf(type) >= 0) {
+    // Already owned — toggle equip
+    toggleEquip(type);
+    return;
+  }
+  if (score < cost) { showToast('Need ' + cost + ' score! 🔤'); return; }
+  score -= cost;
+  collection.push(type);
+  localStorage.setItem('scrambleColl2', JSON.stringify(collection));
+  document.getElementById('score').textContent = score;
+  // Auto-equip
+  equipped = type;
+  localStorage.setItem('scrambleEq2', equipped);
+  startEffect(equipped);
+  renderCollection();
+  renderShop();
+  showToast('✅ Unlocked & equipped!');
+}
+
+function toggleEquip(type) {
+  if (equipped === type) {
+    // Unequip
+    equipped = '';
+    localStorage.setItem('scrambleEq2', '');
+    stopEffect();
+  } else {
+    equipped = type;
+    localStorage.setItem('scrambleEq2', equipped);
+    startEffect(equipped);
+  }
+  renderCollection();
+  if (equipped) showToast('✨ Equipped ' + type + ' effect!');
+  else showToast('Effect removed');
+}
+
+function renderCollection() {
+  var row = document.getElementById('collectionRow');
+  if (collection.length === 0) {
+    row.innerHTML = '<span class="collection-empty">Unlock effects below!</span>';
+  } else {
+    var types = { cat: '🐱', dog: '🐶', fox: '🦊', panda: '🐼', unicorn: '🦄', champion: '👑' };
+    row.innerHTML = collection.map(function(type) {
+      var isEq = equipped === type;
+      return '<span class="coll-item' + (isEq ? ' equipped' : '') + '" onclick="spendScore(0,\'' + type + '\')" title="' + type + (isEq ? ' (active)' : '') + '">' + (types[type] || '⭐') + '</span>';
+    }).join('');
+  }
+}
+
+function renderShop() {
+  var items = document.querySelectorAll('.shop-item2');
+  items.forEach(function(item) {
+    var costText = item.querySelector('.si-cost').textContent;
+    var cost = parseInt(costText);
+    item.classList.remove('owned', 'too-expensive');
+    // Determine type from onclick attribute
+    var onclick = item.getAttribute('onclick') || '';
+    var match = onclick.match(/'([^']+)'\)/);
+    var type = match ? match[1] : '';
+    if (collection.indexOf(type) >= 0) item.classList.add('owned');
+    else if (score < cost) item.classList.add('too-expensive');
+  });
+}
+
+// ── Effects ──
+var effectContainer = null;
+
+function startEffect(type) {
+  stopEffect();
+  effectContainer = document.createElement('div');
+  effectContainer.className = 'effect-container';
+  effectContainer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:300;';
+  document.body.appendChild(effectContainer);
+  var emojis = { cat: '🐾', dog: '🦴', fox: '🔥', panda: '🎋', unicorn: '🌈', champion: '✨' };
+  var emoji = emojis[type] || '✨';
+  spawnParticle(emoji);
+}
+
+function spawnParticle(emoji) {
+  if (!effectContainer || !document.body.contains(effectContainer)) return;
+  var p = document.createElement('span');
+  p.textContent = emoji;
+  p.style.cssText = 'position:fixed;font-size:' + (14 + Math.random() * 18) + 'px;pointer-events:none;z-index:301;animation:particleDrift ' + (2 + Math.random() * 3) + 's linear forwards;left:' + Math.random() * 100 + 'vw;top:-20px;';
+  effectContainer.appendChild(p);
+  setTimeout(function() { p.remove(); }, 4000);
+  setTimeout(function() { spawnParticle(emoji); }, 500 + Math.random() * 1000);
+}
+
+function stopEffect() {
+  if (effectContainer) { effectContainer.remove(); effectContainer = null; }
+}
+
+// ── Toast ──
+function showToast(msg) {
+  var e = document.querySelector('.toast2'); if (e) e.remove();
+  var t = document.createElement('div'); t.className = 'toast2'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 2500);
+}
+
+// ── Init ──
+document.getElementById('guessInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkGuess();
+});
+
+// Start game
+gameActive = true;
+newWord();
+questSend({gamesOpened:1});
+if (equipped) startEffect(equipped);
+function questSend(obj){try{var curr=JSON.parse(localStorage.getItem("questIncoming")||"{}");for(var k in obj){if(obj.hasOwnProperty(k))curr[k]=(curr[k]||0)+obj[k];}localStorage.setItem("questIncoming",JSON.stringify(curr));}catch(e){}}
+</script>
+<script>
+try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}
+</script>
+<script>
+(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="✕ Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();
+</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

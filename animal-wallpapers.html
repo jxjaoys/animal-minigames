@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖼️ Animal Wallpapers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0d1117; --card-bg: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e; --accent: #58a6ff; --green: #3fb950; --gold: #f5c518; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Chewy', cursive; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.page { max-width: 900px; width: 100%; padding: 32px 24px; }
+.back-btn { position: relative; z-index: 10; display: inline-block; padding: 10px 20px; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; color: var(--text-dim); text-decoration: none; font-size: 15px; transition: all 0.2s; margin-bottom: 24px; }
+.back-btn:hover { background: rgba(255,255,255,0.1); border-color: #666; color: var(--text); }
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 { font-size: 38px; font-weight: 800; color: var(--gold); }
+.header p { font-size: 15px; color: var(--text-dim); margin-top: 6px; }
+
+.search-row { display: flex; gap: 10px; max-width: 500px; margin: 0 auto 20px; position: relative; z-index: 10; }
+.search-input { flex: 1; padding: 14px 20px; border-radius: 14px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-family: 'Chewy', cursive; font-size: 17px; outline: none; }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text-dim); font-size: 15px; }
+.search-btn { padding: 14px 28px; border-radius: 14px; border: none; background: var(--accent); color: #fff; font-family: 'Chewy', cursive; font-size: 17px; cursor: pointer; white-space: nowrap; }
+.search-btn:hover { background: #79b8ff; }
+.search-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.quick-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 28px; position: relative; z-index: 10; }
+.quick-chip { padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-dim); font-family: 'Chewy', cursive; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+.quick-chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,0.08); }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.gallery-item { position: relative; border-radius: 14px; overflow: hidden; cursor: pointer; aspect-ratio: 4/3; background: #1a1e26; border: 2px solid var(--border); transition: all 0.3s ease; }
+.gallery-item:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(88,166,255,0.2); }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; display: block; }
+.gallery-item:hover img { transform: scale(1.06); }
+.gallery-item .overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%); opacity: 0; transition: opacity 0.3s; display: flex; align-items: flex-end; padding: 12px; pointer-events: none; }
+.gallery-item:hover .overlay { opacity: 1; }
+.overlay-text { font-size: 12px; color: #fff; font-family: 'Chewy', cursive; }
+
+.empty { text-align: center; padding: 60px 20px; color: var(--text-dim); font-size: 16px; }
+.empty-icon { font-size: 72px; display: block; margin-bottom: 16px; }
+.loading { text-align: center; padding: 40px; color: var(--text-dim); font-size: 15px; }
+.error { text-align: center; padding: 24px; color: #f85149; font-size: 14px; }
+
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 200; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; } }
+.lightbox img { max-width: 88vw; max-height: 72vh; object-fit: contain; border-radius: 12px; box-shadow: 0 0 80px rgba(0,0,0,0.6); }
+.lightbox-close { position: absolute; top: 20px; right: 28px; background: rgba(255,255,255,0.1); border: 1px solid #555; color: #fff; font-family: 'Chewy', cursive; font-size: 20px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 210; }
+.lightbox-close:hover { background: rgba(248,81,73,0.3); border-color: #f85149; }
+.lightbox-btns { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 210; }
+.lightbox-down { padding: 12px 28px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font-family: 'Chewy', cursive; font-size: 17px; cursor: pointer; text-decoration: none; }
+.lightbox-down:hover { background: #79b8ff; }
+.lightbox-setwp { padding: 12px 28px; border-radius: 12px; border: 2px solid var(--gold); background: rgba(245,197,24,0.1); color: var(--gold); font-family: 'Chewy', cursive; font-size: 17px; cursor: pointer; transition: all 0.2s; }
+.lightbox-setwp:hover { background: rgba(245,197,24,0.25); }
+.lightbox-setwp.active { background: var(--gold); color: #000; }
+.remove-wp-btn { position: fixed; bottom: 20px; right: 20px; z-index: 150; padding: 12px 22px; border-radius: 14px; border: 2px solid #f85149; background: rgba(248,81,73,0.12); color: #f85149; font-family: 'Chewy', cursive; font-size: 15px; cursor: pointer; transition: all 0.2s; display: none; }
+.remove-wp-btn.show { display: inline-block; }
+.remove-wp-btn:hover { background: rgba(248,81,73,0.25); transform: translateY(-2px); }
+.lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.08); border: 1px solid #444; color: #fff; font-family: 'Chewy', cursive; font-size: 24px; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 210; }
+.lightbox-nav:hover { background: rgba(255,255,255,0.16); }
+.lightbox-nav.prev { left: 16px; }
+.lightbox-nav.next { right: 16px; }
+@media (max-width: 500px) { .gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; } .lightbox-nav { width: 38px; height: 38px; font-size: 18px; } .lightbox-btns { flex-direction: column; gap: 8px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  <div class="header">
+    <h1>🖼️ Animal Wallpapers</h1>
+    <p>Search any animal and browse beautiful high-resolution photos!</p>
+  </div>
+
+  <div class="search-row">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search an animal... (e.g. Tiger)" autocomplete="off">
+    <button class="search-btn" id="searchBtn" onclick="searchWallpapers()">🔍 Search</button>
+  </div>
+
+  <div class="quick-row">
+    <button class="quick-chip" onclick="searchWallpapers('Tiger')">🐯 Tiger</button>
+    <button class="quick-chip" onclick="searchWallpapers('Red Fox')">🦊 Fox</button>
+    <button class="quick-chip" onclick="searchWallpapers('Orca')">🐋 Orca</button>
+    <button class="quick-chip" onclick="searchWallpapers('Snow Leopard')">🐆 Snow Leopard</button>
+    <button class="quick-chip" onclick="searchWallpapers('Toucan')">🦜 Toucan</button>
+    <button class="quick-chip" onclick="searchWallpapers('Wolf')">🐺 Wolf</button>
+  </div>
+
+  <div id="galleryContainer">
+    <div class="empty">
+      <span class="empty-icon">🖼️</span>
+      <p>Search for an animal above to see beautiful wallpapers!</p>
+    </div>
+  </div>
+
+  <button class="remove-wp-btn" id="removeWpBtn" onclick="removeWallpaper()">✕ Remove Wallpaper</button>
+
+</div>
+
+<script>
+var searchInput = document.getElementById('searchInput');
+var searchBtn = document.getElementById('searchBtn');
+var galleryEl = document.getElementById('galleryContainer');
+var currentImages = [];
+var currentIdx = 0;
+
+searchInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') searchWallpapers();
+});
+
+// Load existing wallpaper
+(function() {
+  var saved = localStorage.getItem('animalWallpaper');
+  if (saved) {
+    document.body.style.backgroundImage = 'url(' + saved + ')';
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundBlendMode = 'darken';
+    document.body.style.backgroundColor = 'rgba(0,0,0,0.6)';
+    var rmv = document.getElementById('removeWpBtn');
+    if (rmv) rmv.classList.add('show');
+  }
+})();
+
+async function searchWallpapers(query) {
+  var q = (query || searchInput.value).trim();
+  if (!q) return;
+  searchInput.value = q;
+  searchBtn.disabled = true;
+  searchBtn.textContent = '⏳...';
+  galleryEl.innerHTML = '<div class="loading">🔍 Finding wallpapers for <strong>' + q + '</strong>…</div>';
+
+  var images = [];
+
+  // API 1: Wikipedia main image
+  try {
+    var wikiUrl = 'https://en.wikipedia.org/w/api.php?action=query&titles=' + encodeURIComponent(q) + '&prop=pageimages&pithumbsize=800&format=json&origin=*';
+    var wikiRes = await fetch(wikiUrl);
+    var wikiData = await wikiRes.json();
+    for (var pid in wikiData.query.pages) {
+      var page = wikiData.query.pages[pid];
+      if (page.thumbnail && page.thumbnail.source && !page.title.includes('disambiguation')) {
+        images.push({
+          url: page.thumbnail.source.replace(/\/\d+px-/, '/1200px-'),
+          title: page.title,
+          thumb: page.thumbnail.source
+        });
+      }
+    }
+  } catch(e) {}
+
+  // API 2: Commons search for photos only
+  try {
+    var searchTerm = q + ' (animal OR wildlife OR nature)';
+    var cmUrl = 'https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(searchTerm) + '&srnamespace=6&srlimit=15&format=json&origin=*';
+    var cmRes = await fetch(cmUrl);
+    var cmData = await cmRes.json();
+    var results = (cmData.query && cmData.query.search) || [];
+    if (results.length > 0) {
+      var fileNames = results.slice(0, 10).map(function(r) {
+        return 'File:' + encodeURIComponent(r.title.replace('File:', ''));
+      });
+      var imgUrl = 'https://commons.wikimedia.org/w/api.php?action=query&titles=' + fileNames.join('|') + '&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*';
+      var imgRes = await fetch(imgUrl);
+      var imgData = await imgRes.json();
+      for (var pid2 in imgData.query.pages) {
+        var pg = imgData.query.pages[pid2];
+        if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url) {
+          var info = pg.imageinfo[0];
+          // Only accept actual photo formats
+          if (/\.(jpg|jpeg)$/i.test(info.url)) {
+            var name = pg.title.replace('File:', '').replace(/_/g, ' ');
+            // Skip non-animal stuff
+            if (/map|diagram|flag|logo|icon|coat of arms|heraldry|signature|portrait of|statue of/i.test(name)) continue;
+            images.push({ url: info.url, title: name, thumb: info.thumburl || info.url });
+          }
+        }
+      }
+    }
+  } catch(e) {}
+
+  // Deduplicate
+  var seen = {};
+  var unique = [];
+  for (var i = 0; i < images.length; i++) {
+    if (!seen[images[i].url]) {
+      seen[images[i].url] = true;
+      unique.push(images[i]);
+    }
+  }
+
+  currentIdx = 0;
+
+  if (unique.length === 0) {
+    galleryEl.innerHTML = '<div class="error">😿 No wallpapers found for "<strong>' + q + '</strong>".<br>Try a different search!</div>';
+    currentImages = [];
+  } else {
+    currentImages = unique;
+    var html = '<div class="gallery">';
+    for (var j = 0; j < unique.length; j++) {
+      var img = unique[j];
+      html += '<div class="gallery-item" onclick="openLightbox(' + j + ')">';
+      html += '<img src="' + img.thumb + '" alt="' + img.title + '" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.style.display=\'none\'">';
+      html += '<div class="overlay"><span class="overlay-text">' + img.title.replace(/\.[^.]+$/, '').substring(0, 45) + '</span></div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    galleryEl.innerHTML = html;
+  }
+
+  searchBtn.disabled = false;
+  searchBtn.textContent = '🔍 Search';
+}
+
+function openLightbox(idx) {
+  if (idx < 0 || idx >= currentImages.length) return;
+  currentIdx = idx;
+  showLightbox();
+}
+
+function showLightbox() {
+  var img = currentImages[currentIdx];
+  if (!img) return;
+  var old = document.querySelector('.lightbox');
+  if (old) old.remove();
+
+  var lb = document.createElement('div');
+  lb.className = 'lightbox';
+
+  var inner = '<button class="lightbox-close" onclick="closeLightbox()">✕</button>';
+
+  if (currentImages.length > 1) {
+    inner += '<button class="lightbox-nav prev" onclick="navLightbox(-1)">◀</button>';
+    inner += '<button class="lightbox-nav next" onclick="navLightbox(1)">▶</button>';
+  }
+
+  inner += '<img src="' + img.url + '" alt="' + img.title + '" onerror="this.src=\'' + img.thumb + '\'">';
+
+  inner += '<div class="lightbox-btns">';
+  inner += '<button class="lightbox-setwp' + (isCurrentWallpaper(img.url) ? ' active' : '') + '" id="setWpBtn" onclick="setAsWallpaper(\'' + img.url.replace(/'/g, "\\'") + '\')">🖼️ Set as Background</button>';
+  inner += '<a class="lightbox-down" href="' + img.url + '" download target="_blank" rel="noopener">📥 Download</a>';
+  inner += '</div>';
+
+  lb.innerHTML = inner;
+  document.body.appendChild(lb);
+
+  lb.addEventListener('click', function(e) {
+    if (e.target === lb) closeLightbox();
+  });
+
+  function keyHandler(e) {
+    if (e.key === 'Escape') { closeLightbox(); document.removeEventListener('keydown', keyHandler); }
+    if (e.key === 'ArrowLeft') navLightbox(-1);
+    if (e.key === 'ArrowRight') navLightbox(1);
+  }
+  document.addEventListener('keydown', keyHandler);
+}
+
+function navLightbox(dir) {
+  currentIdx = (currentIdx + dir + currentImages.length) % currentImages.length;
+  var img = currentImages[currentIdx];
+  var lbImg = document.querySelector('.lightbox img');
+  var lbLink = document.querySelector('.lightbox-down');
+  if (lbImg) { lbImg.src = img.url; lbImg.alt = img.title; }
+  if (lbLink) lbLink.href = img.url;
+  var setBtn = document.getElementById('setWpBtn');
+  if (setBtn) {
+    setBtn.setAttribute('onclick', "setAsWallpaper('" + img.url.replace(/'/g, "\\'") + "')");
+    if (isCurrentWallpaper(img.url)) setBtn.classList.add('active');
+    else setBtn.classList.remove('active');
+  }
+}
+
+function closeLightbox() {
+  var lb = document.querySelector('.lightbox');
+  if (lb) lb.remove();
+}
+
+function setAsWallpaper(url) {
+  document.body.style.transition = 'background-image 0.5s ease';
+  document.body.style.backgroundImage = 'url(' + url + ')';
+  document.body.style.backgroundSize = 'cover';
+  document.body.style.backgroundPosition = 'center';
+  document.body.style.backgroundAttachment = 'fixed';
+  document.body.style.backgroundBlendMode = 'darken';
+  document.body.style.backgroundColor = 'rgba(0,0,0,0.6)';
+  localStorage.setItem('animalWallpaper', url);
+  document.getElementById('removeWpBtn').classList.add('show');
+  var setBtn = document.getElementById('setWpBtn');
+  if (setBtn) setBtn.classList.add('active');
+}
+
+function removeWallpaper() {
+  document.body.style.transition = 'background-image 0.4s ease';
+  document.body.style.backgroundImage = '';
+  document.body.style.backgroundBlendMode = '';
+  document.body.style.backgroundColor = '';
+  localStorage.removeItem('animalWallpaper');
+  document.getElementById('removeWpBtn').classList.remove('show');
+  var setBtn = document.getElementById('setWpBtn');
+  if (setBtn) setBtn.classList.remove('active');
+}
+
+function isCurrentWallpaper(url) {
+  var saved = localStorage.getItem('animalWallpaper');
+  return !!(saved && url === saved);
+}
+</script>
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

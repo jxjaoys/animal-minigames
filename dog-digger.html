@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐶 Dog Digger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #1a1a0e; --panel: #2a2416; --accent: #f4a236; --gold: #f5c518; --text: #eee; --text-dim: #999; --btn-bg: #3d2e0f; --btn-hover: #5a4520; --upgrade-affordable: #4a6b2d; --upgrade-affordable-hover: #5c8a3c; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Chewy', cursive; min-height: 100vh; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; overflow-x: hidden; }
+.container { display: flex; gap: 32px; padding: 24px; max-width: 900px; width: 100%; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.click-area { display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: 300px; }
+.stats { text-align: center; }
+.money-display { font-size: 44px; font-weight: 800; color: var(--gold); text-shadow: 0 0 20px rgba(245,197,24,0.4); transition: transform 0.15s ease; }
+.money-display.pop { transform: scale(1.12); }
+.per-second { font-size: 14px; color: var(--text-dim); margin-top: 2px; }
+.per-second span { color: #4ecca3; font-weight: 600; }
+.per-click { font-size: 13px; color: var(--text-dim); }
+.dog-wrapper { position: relative; cursor: pointer; transition: transform 0.08s ease; }
+.dog-wrapper:active { transform: scale(0.92); }
+.dog-wrapper.pulse { animation: pulse 0.3s ease; }
+@keyframes pulse { 0%{transform:scale(1)} 40%{transform:scale(1.08)} 100%{transform:scale(1)} }
+.dog { font-size: 140px; filter: drop-shadow(0 10px 25px rgba(244,162,54,0.45)); transition: filter 0.3s; line-height: 1; }
+.dog-wrapper:hover .dog { filter: drop-shadow(0 12px 30px rgba(244,162,54,0.7)); }
+.float-number { position: absolute; pointer-events: none; font-size: 24px; font-weight: 800; color: var(--gold); animation: floatUp 0.9s ease-out forwards; white-space: nowrap; text-shadow: 0 0 8px rgba(245,197,24,0.6); }
+@keyframes floatUp { 0%{opacity:1;transform:translate(-50%,0) scale(1)} 30%{opacity:1;transform:translate(-50%,-20px) scale(1.3)} 100%{opacity:0;transform:translate(-50%,-90px) scale(0.7)} }
+.bone-particle { position: absolute; pointer-events: none; font-size: 18px; animation: boneFly 0.7s ease-out forwards; }
+@keyframes boneFly { 0%{opacity:1;transform:translate(-50%,0) rotate(0deg)} 100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))} }
+.shop { background: var(--panel); border-radius: 16px; padding: 24px; min-width: 320px; max-width: 400px; flex: 1; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.shop h2 { font-size: 22px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.shop-subtitle { font-size: 13px; color: var(--text-dim); margin-bottom: 18px; }
+.upgrade-list { display: flex; flex-direction: column; gap: 10px; }
+.upgrade-card { background: var(--btn-bg); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.2s ease; border: 2px solid transparent; }
+.upgrade-card:hover { background: var(--btn-hover); border-color: rgba(255,255,255,0.1); }
+.upgrade-card.affordable { background: var(--upgrade-affordable); border-color: #52b788; animation: glowPulse 2s ease-in-out infinite; }
+.upgrade-card.affordable:hover { background: var(--upgrade-affordable-hover); }
+.upgrade-card.maxed, .upgrade-card.locked { opacity: 0.45; cursor: not-allowed; }
+.upgrade-card.maxed:hover, .upgrade-card.locked:hover { background: var(--btn-bg); border-color: transparent; }
+@keyframes glowPulse { 0%,100%{box-shadow:0 0 8px rgba(82,183,136,0.3)} 50%{box-shadow:0 0 20px rgba(82,183,136,0.55)} }
+.upgrade-icon { font-size: 36px; flex-shrink: 0; width: 44px; text-align: center; }
+.upgrade-info { flex: 1; min-width: 0; }
+.upgrade-name { font-weight: 700; font-size: 15px; }
+.upgrade-desc { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.upgrade-count { font-size: 11px; color: #4ecca3; margin-top: 2px; }
+.upgrade-cost { font-weight: 700; font-size: 16px; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+.upgrade-card.maxed .upgrade-cost, .upgrade-card.locked .upgrade-cost { color: var(--text-dim); }
+.upgrade-log { margin-top: 12px; max-height: 150px; overflow-y: auto; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.06); font-size: 12px; color: var(--text-dim); line-height: 1.7; min-height: 42px; }
+.upgrade-log .log-entry { animation: logFadeIn 0.3s ease; border-bottom: 1px solid rgba(255,255,255,0.03); padding: 2px 0; }
+.upgrade-log .log-entry:last-child { border-bottom: none; }
+@keyframes logFadeIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+.upgrade-log::-webkit-scrollbar { width: 4px; }
+.upgrade-log::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #2d6a4f; color: #fff; padding: 10px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; z-index: 100; animation: toastIn 0.3s ease, toastOut 0.3s ease 1.5s forwards; pointer-events: none; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-20px)} }
+@keyframes toastOut { to{opacity:0;transform:translateX(-50%) translateY(-10px)} }
+.reset-btn { margin-top: 16px; width: 100%; padding: 10px; background: transparent; border: 1px solid #444; color: #666; border-radius: 8px; cursor: pointer; font-family: 'Chewy', cursive; font-size: 13px; transition: all 0.2s; }
+.reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+.back-btn { display: inline-block; margin-top: 8px; padding: 8px 18px; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 8px; color: var(--text-dim); text-decoration: none; font-size: 13px; transition: all 0.2s; }
+.back-btn:hover { background: rgba(255,255,255,0.1); border-color: #666; color: var(--text); }
+@media (max-width: 700px) { .container { flex-direction: column; align-items: center; } .shop { max-width: 100%; width: 100%; } .dog { font-size: 110px; } .money-display { font-size: 36px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="click-area">
+    <div class="stats">
+      <div class="money-display" id="moneyDisplay">🦴 0</div>
+      <div class="per-second">per second: <span id="perSecond">0</span></div>
+      <div class="per-click">per click: <span id="perClick">1</span></div>
+    </div>
+    <div class="dog-wrapper" id="clickBtn">
+      <div class="dog" id="animalEmoji">🐶</div>
+    </div>
+    <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  </div>
+  <div class="shop">
+    <h2>🏪 Dog Upgrades</h2>
+    <p class="shop-subtitle">Spend your bones to build the ultimate dog park!</p>
+    <div class="upgrade-list" id="upgradeList"></div>
+    <div class="upgrade-log" id="upgradeLog">
+      <div style="text-align:center;color:#555;">📋 Purchase log — buy upgrades to see them here!</div>
+    </div>
+    <button class="reset-btn" onclick="resetGame()">🔄 Reset Progress</button>
+  </div>
+</div>
+<script>
+const DEFAULT_STATE = { bones: 0, totalEarned: 0, totalClicks: 0, upgrades: {} };
+let state = loadGame();
+const UPGRADES = [
+  { id: 'digPaws', name: 'Digging Paws', icon: '🐾', desc: '+1 bone per dig', baseCost: 15, costMult: 1.35, maxLevel: 20, effect: (lvl)=>({clickBonus:lvl}), getDescAdd: (lvl)=>`+${lvl} per click` },
+  { id: 'puppyHelper', name: 'Puppy Helper', icon: '🐕', desc: 'Auto-digs once per second', baseCost: 50, costMult: 1.4, maxLevel: 30, effect: (lvl)=>({autoPerSec:lvl}), getDescAdd: (lvl)=>`${lvl}/sec` },
+  { id: 'tennisBall', name: 'Tennis Ball', icon: '🎾', desc: '2× multiplier', baseCost: 500, costMult: 3.0, maxLevel: 8, effect: (lvl)=>({globalMult:Math.pow(2,lvl)}), getDescAdd: (lvl)=>`${Math.pow(2,lvl)}× total` },
+  { id: 'boneCollector', name: 'Bone Collector', icon: '🦴', desc: '+5 bones per dig per level', baseCost: 200, costMult: 1.6, maxLevel: 15, effect: (lvl)=>({clickBonus:lvl*5}), getDescAdd: (lvl)=>`+${lvl*5} per click` },
+  { id: 'dogPack', name: 'Dog Pack', icon: '🐩', desc: '+10/sec per level', baseCost: 800, costMult: 1.55, maxLevel: 20, prereq:{upgrade:'puppyHelper',level:5}, effect: (lvl)=>({autoPerSec:lvl*10}), getDescAdd: (lvl)=>`${lvl*10}/sec` },
+  { id: 'dogHouse', name: 'Dog House', icon: '🏠', desc: '+25/sec per level', baseCost: 5000, costMult: 1.7, maxLevel: 12, prereq:{upgrade:'dogPack',level:3}, effect: (lvl)=>({autoPerSec:lvl*25}), getDescAdd: (lvl)=>`${lvl*25}/sec` },
+  { id: 'fireHydrant', name: 'Fire Hydrant', icon: '🚒', desc: '+50 per dig per level', baseCost: 10000, costMult: 2.0, maxLevel: 10, prereq:{upgrade:'boneCollector',level:8}, effect: (lvl)=>({clickBonus:lvl*50}), getDescAdd: (lvl)=>`+${lvl*50} per click` },
+  { id: 'dogPark', name: 'Dog Park', icon: '🌳', desc: '+200/sec per level', baseCost: 50000, costMult: 2.5, maxLevel: 5, prereq:{upgrade:'dogHouse',level:5}, effect: (lvl)=>({autoPerSec:lvl*200}), getDescAdd: (lvl)=>`${lvl*200}/sec` },
+  { id: 'treatFactory', name: 'Treat Factory', icon: '🍖', desc: '+120/sec per level', baseCost: 25000, costMult: 1.8, maxLevel: 10, prereq:{upgrade:'dogPack',level:10}, effect: (lvl)=>({autoPerSec:lvl*120}), getDescAdd: (lvl)=>`${lvl*120}/sec` },
+  { id: 'howlChorus', name: 'Howl Chorus', icon: '🎶', desc: '1.5× multiplier per level', baseCost: 20000, costMult: 4.0, maxLevel: 6, prereq:{upgrade:'tennisBall',level:4}, effect: (lvl)=>({globalMult:Math.pow(1.5,lvl)}), getDescAdd: (lvl)=>`${Math.pow(1.5,lvl).toFixed(1)}× total` },
+  { id: 'agilityCourse', name: 'Agility Course', icon: '🏃', desc: '+500/sec per level', baseCost: 150000, costMult: 2.2, maxLevel: 8, prereq:{upgrade:'dogPark',level:2}, effect: (lvl)=>({autoPerSec:lvl*500}), getDescAdd: (lvl)=>`${lvl*500}/sec` },
+  { id: 'boneVault', name: 'Bone Vault', icon: '🏦', desc: '+1000/sec per level', baseCost: 500000, costMult: 3.0, maxLevel: 4, prereq:{upgrade:'agilityCourse',level:3}, effect: (lvl)=>({autoPerSec:lvl*1000}), getDescAdd: (lvl)=>`${lvl*1000}/sec` },
+];
+function calcStats() {
+  let clickBonus = 1, autoPerSec = 0, globalMult = 1;
+  for (const u of UPGRADES) { const lvl = state.upgrades[u.id] || 0; if (lvl > 0) { const e = u.effect(lvl); if (e.clickBonus) clickBonus += e.clickBonus; if (e.autoPerSec) autoPerSec += e.autoPerSec; if (e.globalMult) globalMult *= e.globalMult; } }
+  return { clickBonus: Math.floor(clickBonus * globalMult), autoPerSec: Math.floor(autoPerSec * globalMult), globalMult };
+}
+function upgradeCost(u) { const lvl = state.upgrades[u.id] || 0; return lvl >= u.maxLevel ? Infinity : Math.floor(u.baseCost * Math.pow(u.costMult, lvl)); }
+function clickDog(e) {
+  const s = calcStats(); state.bones += s.clickBonus; state.totalEarned += s.clickBonus;state.totalClicks++;
+  questSend({ clicksDone: 1 });const w = document.getElementById('clickBtn');
+  const f = document.createElement('span'); f.className = 'float-number'; f.textContent = '+' + s.clickBonus;
+  f.style.left = (e.clientX - w.getBoundingClientRect().left) + 'px'; f.style.top = (e.clientY - w.getBoundingClientRect().top - 20) + 'px'; w.appendChild(f); f.addEventListener('animationend', () => f.remove());
+  for (let i = 0; i < 3; i++) { const p = document.createElement('span'); p.className = 'bone-particle'; p.textContent = '🦴';
+    p.style.left = (e.clientX - w.getBoundingClientRect().left) + 'px'; p.style.top = (e.clientY - w.getBoundingClientRect().top) + 'px';
+    p.style.setProperty('--dx', (Math.random() * 100 - 50) + 'px'); p.style.setProperty('--dy', (Math.random() * -80 - 20) + 'px'); p.style.setProperty('--rot', (Math.random() * 200 - 100) + 'deg'); w.appendChild(p); p.addEventListener('animationend', () => p.remove()); }
+  w.classList.remove('pulse'); void w.offsetWidth; w.classList.add('pulse');
+  const m = document.getElementById('moneyDisplay'); m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop');
+  updateDisplay();saveGame();
+}
+function buyUpgrade(id) {
+  const u = UPGRADES.find(u => u.id === id); if (!u) return;
+  const lvl = state.upgrades[id] || 0; if (lvl >= u.maxLevel) return;
+  if (u.prereq) { const p = state.upgrades[u.prereq.upgrade] || 0; if (p < u.prereq.level) return; }
+  const c = upgradeCost(u); if (state.bones < c) return;
+  state.bones -= c; state.upgrades[id] = (state.upgrades[id] || 0) + 1;
+  showToast(`Bought ${u.name} (level ${state.upgrades[id]})!`);addLog(`${u.icon} ${u.name} — Lv${state.upgrades[id]} (${u.getDescAdd(state.upgrades[id])})`);
+  updateDisplay(); renderShop(); saveGame();
+}
+function updateDisplay() { const s = calcStats(); document.getElementById('moneyDisplay').textContent = '🦴 ' + formatNumber(state.bones); document.getElementById('perSecond').textContent = formatNumber(s.autoPerSec); document.getElementById('perClick').textContent = formatNumber(s.clickBonus); }
+function renderShop() {
+  const list = document.getElementById('upgradeList');
+  list.innerHTML = UPGRADES.map(u => {
+    const lvl = state.upgrades[u.id] || 0, cost = upgradeCost(u), maxed = lvl >= u.maxLevel, affordable = !maxed && state.bones >= cost;
+    let locked = false, preq = '';
+    if (u.prereq) { const pl = state.upgrades[u.prereq.upgrade] || 0; if (pl < u.prereq.level) { locked = true; const pu = UPGRADES.find(x => x.id === u.prereq.upgrade); preq = ` (needs ${pu.name} lv${u.prereq.level})`; } }
+    let cls = ''; if (maxed) cls = 'maxed'; else if (locked) cls = 'locked'; else if (affordable) cls = 'affordable';
+    const cs = maxed ? 'MAX' : '🦴 ' + formatNumber(cost), cnt = lvl > 0 ? `Owned: ${lvl} — ${u.getDescAdd(lvl)}` : '';
+    return `<div class="upgrade-card ${cls}" onclick="${maxed || locked ? '' : `buyUpgrade('${u.id}')`}"><div class="upgrade-icon">${u.icon}</div><div class="upgrade-info"><div class="upgrade-name">${u.name}${locked ? ' 🔒' : ''}</div><div class="upgrade-desc">${u.desc}${preq}</div>${cnt ? `<div class="upgrade-count">${cnt}</div>` : ''}</div><div class="upgrade-cost">${cs}</div></div>`;
+  }).join('');
+}
+function formatNumber(n) { if (n >= 1e15) return (n / 1e15).toFixed(2) + 'Q'; if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T'; if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B'; if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M'; if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'; return Math.floor(n).toString(); }
+function addLog(msg) { const log = document.getElementById('upgradeLog'); if (log.children.length === 1 && log.children[0].style && log.children[0].style.textAlign === 'center') { log.innerHTML = ''; } const entry = document.createElement('div'); entry.className = 'log-entry'; entry.textContent = '🛒 ' + msg; log.prepend(entry); while (log.children.length > 50) log.lastChild.remove(); }
+function showToast(m) { const e = document.querySelector('.toast'); if (e) e.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); t.addEventListener('animationend', (ev) => { if (ev.animationName === 'toastOut') t.remove(); }); }
+function saveGame() { localStorage.setItem('dogDiggerSave', JSON.stringify(state)); }
+function loadGame() { try { const r = localStorage.getItem('dogDiggerSave'); if (r) { const s = JSON.parse(r); return { ...DEFAULT_STATE, ...s, upgrades: { ...DEFAULT_STATE.upgrades, ...(s.upgrades || {}) } }; } } catch (e) {} return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+function resetGame() { if (confirm('Reset ALL progress?')) { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveGame(); updateDisplay(); renderShop(); showToast('Progress reset! 🐶'); const log = document.getElementById('upgradeLog'); log.innerHTML = '<div style="text-align:center;color:#555;">📋 Purchase log — buy upgrades to see them here!</div>'; } }
+setInterval(() => { const s = calcStats(); if (s.autoPerSec > 0) { state.bones += s.autoPerSec; state.totalEarned += s.autoPerSec;updateDisplay(); renderShop(); saveGame(); } }, 1000);
+document.getElementById('clickBtn').addEventListener('click', (e) => { clickDog(e); });
+const emojis = ['🐶', '🐕', '🐩', '🦮', '🐕‍🦺', '🐾', '🦴'];
+const el = document.getElementById('animalEmoji'); el.addEventListener('mouseenter', () => { el.textContent = emojis[Math.floor(Math.random() * emojis.length)]; }); el.addEventListener('mouseleave', () => { el.textContent = '🐶'; });
+updateDisplay(); renderShop();
+</script>
+
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>
+function questSend(obj){try{var curr=JSON.parse(localStorage.getItem("questIncoming")||"{}");for(var k in obj){if(obj.hasOwnProperty(k))curr[k]=(curr[k]||0)+obj[k];}localStorage.setItem("questIncoming",JSON.stringify(curr));}catch(e){}}
+questSend({gamesOpened:1});
+</script>
+<script>
+(function(){if(localStorage.getItem("activeThemeCSS")){var b=document.getElementById("removeThemeBtn");if(b)b.style.display="flex";}})();
+</script>
+
+<script>
+document.addEventListener('click',function(e){var b=document.getElementById('removeThemeBtn');if(b&&e.target!==b&&b.textContent==='❓ Are you sure?'){b.textContent='🚫 Remove Theme';b.style.borderColor='#666';b.style.color='#999';}});
+</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

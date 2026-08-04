@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 Compete Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card-bg:#161b22;--border:#30363d;--text:#e6edf3;--text-dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--gold:#f5c518;--red:#f85149}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Chewy',cursive;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.page{max-width:580px;width:100%;padding:32px 24px;text-align:center}
+.back-btn{display:inline-block;padding:10px 20px;background:rgba(255,255,255,.05);border:1px solid #333;border-radius:10px;color:var(--text-dim);text-decoration:none;font-size:15px;transition:all .2s;margin-bottom:24px}
+.back-btn:hover{background:rgba(255,255,255,.1);border-color:#666;color:var(--text)}
+.header h1{font-size:38px;font-weight:800;background:linear-gradient(135deg,var(--gold),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.header p{font-size:14px;color:var(--text-dim);margin-bottom:20px}
+
+.vs-display{display:flex;justify-content:center;align-items:center;gap:24px;margin-bottom:24px;padding:16px;background:var(--card-bg);border:2px solid var(--border);border-radius:16px}
+.vs-player{text-align:center;min-width:100px}
+.vs-icon{font-size:40px;display:block}.vs-name{font-size:14px;color:var(--text-dim);margin:4px 0}.vs-score{font-size:30px;font-weight:800;color:var(--gold)}
+.vs-divider{font-size:28px;font-weight:800;color:var(--text-dim)}
+
+.game-list{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:0 auto}
+.game-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:2px solid var(--border);background:var(--card-bg);cursor:pointer;transition:all .2s;text-align:left}
+.game-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.game-card.locked{opacity:0.4;cursor:not-allowed}
+.game-card.locked:hover{border-color:var(--border);transform:none}
+.game-card .gc-icon{font-size:36px;flex-shrink:0}
+.game-card .gc-info{flex:1}.gc-name{font-size:17px;font-weight:700}.gc-desc{font-size:12px;color:var(--text-dim)}
+.game-card .gc-badge{padding:4px 12px;border-radius:8px;font-size:12px;font-weight:700;flex-shrink:0}
+.badge-wins{background:rgba(63,185,80,.15);color:var(--green)}
+.badge-loss{background:rgba(248,81,73,.1);color:var(--red)}
+
+.reset-btn{margin-top:16px;padding:8px 18px;border-radius:8px;border:1px solid #666;background:transparent;color:#888;font-family:'Chewy',cursive;font-size:12px;cursor:pointer}
+.reset-btn:hover{border-color:#f85149;color:#f85149}
+
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;font-size:14px;z-index:999;animation:toastIn .3s ease,toastOut .3s ease 2s forwards;pointer-events:none;font-family:'Chewy',cursive}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+</style>
+</head>
+<body>
+<div class="page">
+<a href="index.html" class="back-btn">⬅ Back to Home</a>
+<div class="header"><h1>🏆 Compete Hub</h1><p>Play minigames vs a bot! Each win here counts.</p></div>
+
+<div class="vs-display">
+  <div class="vs-player"><span class="vs-icon">🐱</span><div class="vs-name">You</div><div class="vs-score" id="youScore">0</div></div>
+  <div class="vs-divider">VS</div>
+  <div class="vs-player"><span class="vs-icon">🤖</span><div class="vs-name">Bot</div><div class="vs-score" id="botScore">0</div></div>
+</div>
+
+<div class="game-list" id="gameList">
+  <div class="game-card" onclick="startCompete('trivia')">
+    <span class="gc-icon">🧠</span><div class="gc-info"><div class="gc-name">Trivia Duel</div><div class="gc-desc">Answer questions correctly before the bot does. First to 10 wins!</div></div>
+    <span class="gc-badge badge-wins" id="triviaWins">0W</span>
+  </div>
+  <div class="game-card" onclick="startCompete('hangman')">
+    <span class="gc-icon">✏️</span><div class="gc-info"><div class="gc-name">Hangman Duel</div><div class="gc-desc">Guess the word before the timer runs out. Win 5 words first!</div></div>
+    <span class="gc-badge badge-wins" id="hangmanWins">0W</span>
+  </div>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">🔄 Reset All Scores</button>
+</div>
+
+<script>
+(function(){
+var scores={you:0,bot:0};
+var perGame={trivia:{w:0,l:0},hangman:{w:0,l:0}};
+try{var sv=JSON.parse(localStorage.getItem('compScores'));if(sv){scores.you=sv.you||0;scores.bot=sv.bot||0;}}catch(e){}
+try{var pg=JSON.parse(localStorage.getItem('compPerGame'));if(pg){perGame=pg;}}catch(e){}
+
+function render(){
+  document.getElementById('youScore').textContent=scores.you;
+  document.getElementById('botScore').textContent=scores.bot;
+  document.getElementById('triviaWins').textContent=perGame.trivia.w+'W';
+  document.getElementById('hangmanWins').textContent=perGame.hangman.w+'W';
+}
+render();
+
+window.startCompete=function(game){
+  // Go directly to that game in compete mode
+  if(game==='trivia')window.location.href='animal-trivia.html?mode=compete&hub=1';
+  else if(game==='hangman')window.location.href='animal-hangman.html?mode=compete&hub=1';
+};
+
+// Check for result from a completed game
+var result=null;
+try{result=JSON.parse(localStorage.getItem('compResult'));localStorage.removeItem('compResult')}catch(e){}
+if(result){
+  if(result.won){scores.you++;if(perGame[result.game])perGame[result.game].w++}
+  else{scores.bot++;if(perGame[result.game])perGame[result.game].l++}
+  localStorage.setItem('compScores',JSON.stringify(scores));
+  localStorage.setItem('compPerGame',JSON.stringify(perGame));
+  render();
+  showToast(result.won?'🎉 You beat the bot in '+result.game+'!':'😿 Bot won in '+result.game+'...');
+}
+
+function showToast(msg){
+  var e=document.querySelector('.toast');if(e)e.remove();
+  var t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(function(){t.remove()},2500);
+}
+window.resetAll=function(){scores={you:0,bot:0};perGame={trivia:{w:0,l:0},hangman:{w:0,l:0}};localStorage.setItem('compScores',JSON.stringify(scores));localStorage.setItem('compPerGame',JSON.stringify(perGame));render();showToast('Scores reset!')};
+})();
+</script>
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();</script>
+</body>
+</html>

@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Animal Minigames & Wallpapers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --card-bg: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d2991d;
+    --pink: #db61a2;
+    --purple: #a371f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Chewy', cursive;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(88,166,255,0.06) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 20%, rgba(219,97,162,0.05) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 80%, rgba(163,113,247,0.06) 0%, transparent 55%);
+  }
+
+  .page {
+    max-width: 880px;
+    width: 100%;
+    padding: 32px 24px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header-icon {
+    font-size: 64px;
+    margin-bottom: 8px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .header h1 {
+    font-size: 40px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* Game grid */
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  /* Game card */
+  .game-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  }
+  .game-card:hover::before { opacity: 1; }
+
+  .game-card.cat-card:hover { border-color: #e94560; box-shadow: 0 12px 40px rgba(233,69,96,0.2); }
+  .game-card.dog-card:hover { border-color: var(--orange); box-shadow: 0 12px 40px rgba(210,153,29,0.2); }
+  .game-card.bird-card:hover { border-color: var(--accent); box-shadow: 0 12px 40px rgba(88,166,255,0.2); }
+  .game-card.coming-soon { cursor: default; opacity: 0.5; }
+  .game-card.coming-soon:hover { transform: none; border-color: var(--border); box-shadow: none; }
+  .game-card.coming-soon:hover::before { opacity: 0; }
+
+  .game-icon {
+    font-size: 56px;
+    margin-bottom: 14px;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+  .game-card:hover .game-icon { transform: scale(1.12); }
+  .game-card.coming-soon:hover .game-icon { transform: none; }
+
+  .game-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .game-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .game-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .badge-play { background: #238636; color: #fff; }
+  .badge-soon { background: #21262d; color: var(--text-dim); }
+
+  /* ── Search Section ── */
+  .search-section {
+    margin-bottom: 40px;
+  }
+
+  .search-wrapper {
+    display: flex;
+    gap: 10px;
+    max-width: 520px;
+    margin: 0 auto 20px;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-family: 'Chewy', cursive;
+    font-size: 17px;
+    outline: none;
+    transition: border-color 0.25s;
+  }
+  .search-input::placeholder { color: var(--text-dim); font-size: 15px; }
+  .search-input:focus { border-color: var(--accent); }
+
+  .search-btn {
+    padding: 14px 28px;
+    border-radius: 14px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Chewy', cursive;
+    font-size: 17px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: #79b8ff; transform: translateY(-1px); }
+  .search-btn:active { transform: scale(0.97); }
+  .search-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .done-btn {
+    padding: 14px 24px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Chewy', cursive;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: none;
+  }
+  .done-btn.show { display: inline-block; }
+  .done-btn:hover { border-color: #f85149; color: #f85149; background: rgba(248,81,73,0.06); }
+
+  .quick-searches {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .quick-chip {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-dim);
+    font-family: 'Chewy', cursive;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .quick-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(88,166,255,0.08);
+  }
+
+  /* ── Result Card ── */
+  .result-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    max-width: 620px;
+    margin: 0 auto 0;
+    display: none;
+    animation: slideUp 0.35s ease;
+  }
+  .result-card.show { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-img {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    display: block;
+    background: #1a1e26;
+  }
+  .result-img-placeholder {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    background: #1a1e26;
+  }
+
+  .result-body {
+    padding: 22px 24px;
+  }
+
+  .result-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .result-fact {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+
+  .result-source {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .result-source a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .result-source a:hover { text-decoration: underline; }
+
+  .result-habitat {
+    background: rgba(63, 185, 80, 0.08);
+    border: 1px solid rgba(63, 185, 80, 0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: #b8e6b8;
+    line-height: 1.6;
+  }
+  .habitat-icon { font-size: 16px; }
+  .habitat-label { font-weight: 700; color: #7ee787; }
+
+  .result-loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-dim);
+    font-size: 15px;
+  }
+  .result-error {
+    text-align: center;
+    padding: 24px;
+    color: #f85149;
+    font-size: 14px;
+  }
+
+  .section-label {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Feature Cards ── */
+  .feature-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .feature-card {
+    display: block;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card:hover { transform: translateY(-4px); }
+  .feature-card.clickers-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 16px 48px rgba(88,166,255,0.15);
+  }
+  .feature-card.trivia-card:hover {
+    border-color: var(--purple);
+    box-shadow: 0 16px 48px rgba(163,113,247,0.15);
+  }
+  .feature-card.memory-card:hover {
+    border-color: var(--pink);
+    box-shadow: 0 16px 48px rgba(219,97,162,0.15);
+  }
+  .feature-card.wallpaper-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 16px 48px rgba(245,197,24,0.12);
+  }
+  .feature-card.catch-card:hover {
+    border-color: #f5c518;
+    box-shadow: 0 16px 48px rgba(245,197,24,0.18);
+  }
+  .feature-card.hangman-card:hover {
+    border-color: #a371f7;
+    box-shadow: 0 16px 48px rgba(163,113,247,0.18);
+  }
+  .feature-card.quests-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 16px 48px rgba(245,197,24,0.18);
+  }
+  .feature-card.typing-card:hover {
+    border-color: var(--green);
+    box-shadow: 0 16px 48px rgba(63,185,80,0.15);
+  }
+  .feature-card.comp-card:hover{border-color:var(--gold);box-shadow:0 8px 24px rgba(245,197,24,.12)}.feature-card.comp-card .feature-card-content h3{color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important;background:none!important}.feature-card.td-card:hover{border-color:#e94560;box-shadow:0 8px 24px rgba(233,69,96,.15)}.feature-card.td-card .feature-card-content h3{color:#e94560!important;-webkit-text-fill-color:#e94560!important;background:none!important}.feature-card.habitat-card:hover {
+    border-color: #4dc9f6;
+    box-shadow: 0 16px 48px rgba(77,201,246,0.12);
+  }
+  .feature-card.catquest-card:hover {
+    border-color: #e94560;
+    box-shadow: 0 16px 48px rgba(233,69,96,0.2);
+  }
+  .feature-card.catquest-card {
+    grid-column: 1 / -1;
+    padding: 40px 36px;
+    order: 999;
+  }
+  .feature-card-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .feature-card-icon {
+    font-size: 48px;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  .feature-card:hover .feature-card-icon { transform: scale(1.1); }
+  .feature-card-content { flex: 1; min-width: 0; }
+  .feature-card-content h3 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .feature-card.clickers-card .feature-card-content h3 {
+    background: linear-gradient(135deg, var(--accent), #79c0ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .feature-card.trivia-card .feature-card-content h3 {
+    background: linear-gradient(135deg, var(--purple), #d2991d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .feature-card.memory-card .feature-card-content h3 {
+    background: linear-gradient(135deg, var(--pink), #f97583);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .feature-card.wallpaper-card .feature-card-content h3 {
+    color: var(--gold) !important;
+    -webkit-text-fill-color: var(--gold) !important;
+    background: none !important;
+  }
+  .feature-card.catch-card .feature-card-content h3 {
+    color: #f5c518 !important;
+    -webkit-text-fill-color: #f5c518 !important;
+    background: none !important;
+  }
+  .feature-card.hangman-card .feature-card-content h3 {
+    color: #a371f7 !important;
+    -webkit-text-fill-color: #a371f7 !important;
+    background: none !important;
+  }
+  .feature-card.quests-card .feature-card-content h3 {
+    color: var(--gold) !important;
+    -webkit-text-fill-color: var(--gold) !important;
+    background: none !important;
+  }
+  .feature-card.typing-card .feature-card-content h3 {
+    color: var(--green) !important;
+    -webkit-text-fill-color: var(--green) !important;
+    background: none !important;
+  }
+  .feature-card.habitat-card .feature-card-content h3 {
+    color: #4dc9f6 !important;
+    -webkit-text-fill-color: #4dc9f6 !important;
+    background: none !important;
+  }
+  .feature-card.catquest-card .feature-card-content h3 {
+    color: #e94560 !important;
+    -webkit-text-fill-color: #e94560 !important;
+    background: none !important;
+    font-size: 28px;
+  }
+  .feature-card.catquest-card .feature-card-content p {
+    font-size: 16px;
+  }
+  .feature-card.catquest-card .feature-card-icon {
+    font-size: 64px;
+  }
+  .feature-card.scramble-card:hover {
+    border-color: #58a6ff;
+    box-shadow: 0 16px 48px rgba(88,166,255,0.15);
+  }
+  .feature-card.scramble-card .feature-card-content h3 {
+    color: #58a6ff !important;
+    -webkit-text-fill-color: #58a6ff !important;
+    background: none !important;
+  }
+  .feature-card-content p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .feature-card-arrow {
+    font-size: 24px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+  .feature-card:hover .feature-card-arrow {
+    transform: translateX(4px);
+    color: var(--text);
+  }
+
+  @media (max-width: 600px) {
+    .feature-cards { grid-template-columns: 1fr; }
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+/* ── Music Player ── */
+.music-btn {
+  position: fixed; top: 16px; left: 16px; z-index: 160;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2); background: rgba(22,27,34,0.85);
+  color: #fff; font-size: 20px; cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.music-btn:hover { border-color: var(--accent, #58a6ff); background: rgba(22,27,34,0.95); transform: scale(1.08); }
+.music-btn.playing { border-color: #3fb950; box-shadow: 0 0 16px rgba(63,185,80,0.35); animation: musicGlow 2s ease-in-out infinite; }
+@keyframes musicGlow { 0%,100% { box-shadow: 0 0 12px rgba(63,185,80,0.3); } 50% { box-shadow: 0 0 24px rgba(63,185,80,0.55); } }
+.music-panel {
+  position: fixed; top: 72px; left: 16px; z-index: 159;
+  background: rgba(22,27,34,0.95); border: 2px solid var(--border, #30363d);
+  border-radius: 16px; padding: 18px; width: 300px;
+  display: none; backdrop-filter: blur(12px);
+  animation: slideDown 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+.music-panel.show { display: block; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+.music-search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.music-search-input {
+  flex: 1; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--border, #30363d); background: var(--card-bg, #161b22);
+  color: var(--text, #e6edf3); font-family: 'Chewy', cursive; font-size: 14px;
+  outline: none;
+}
+.music-search-input:focus { border-color: var(--accent, #58a6ff); }
+.music-search-input::placeholder { color: var(--text-dim, #8b949e); font-size: 13px; }
+.music-search-btn {
+  padding: 10px 16px; border-radius: 10px; border: none;
+  background: #1DB954; color: #fff; font-family: 'Chewy', cursive;
+  font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.music-search-btn:hover { background: #1ed760; }
+.music-results { max-height: 320px; overflow-y: auto; }
+.music-result-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 10px; cursor: pointer;
+  transition: all 0.15s; margin-bottom: 4px;
+}
+.music-result-item:hover { background: rgba(255,255,255,0.06); }
+.music-result-item.playing { background: rgba(29,185,84,0.12); border: 1px solid rgba(29,185,84,0.3); }
+.music-result-art { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #1a1e26; }
+.music-result-info { flex: 1; min-width: 0; }
+.music-result-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-result-artist { font-size: 11px; color: var(--text-dim, #8b949e); }
+.music-result-play { font-size: 16px; flex-shrink: 0; opacity: 0.6; }
+.music-result-item:hover .music-result-play { opacity: 1; }
+.music-close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #666; font-size: 16px; cursor: pointer; font-family: 'Chewy', cursive; }
+.music-close:hover { color: #f85149; }
+.music-now-playing { font-size: 12px; color: #3fb950; margin-top: 8px; display: none; }
+.music-now-playing.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <div class="header-icon">🎮</div>
+    <h1>🎮 Animal Minigames</h1>
+    <p>Clicker games • Trivia • Memory • Wallpapers • Animal Search — all in one place!</p>
+  </div>
+
+  <!-- 🔍 Animal Search -->
+  <div class="search-section">
+    <div class="search-wrapper">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search any animal... (e.g. Red Panda)" autocomplete="off">
+      <button class="search-btn" id="searchBtn" onclick="doSearch()">🔍 Search</button>
+      <button class="done-btn" id="doneBtn" onclick="closeResult()">✅ Done</button>
+    </div>
+    <div class="quick-searches">
+      <button class="quick-chip" onclick="doSearch('Red Panda')">🦝 Red Panda</button>
+      <button class="quick-chip" onclick="doSearch('Axolotl')">🦎 Axolotl</button>
+      <button class="quick-chip" onclick="doSearch('Snow Leopard')">🐆 Snow Leopard</button>
+      <button class="quick-chip" onclick="doSearch('Quokka')">🐨 Quokka</button>
+      <button class="quick-chip" onclick="doSearch('Orca')">🐋 Orca</button>
+      <button class="quick-chip" onclick="doSearch('Emperor Penguin')">🐧 Emperor Penguin</button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div id="resultContent"></div>
+    </div>
+  </div>
+
+  <!-- Feature Cards -->
+  <div class="feature-cards">
+
+    <!-- Cool Clickers -->
+    <a href="cool-clickers.html" class="feature-card clickers-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🖱️</span>
+        <div class="feature-card-content">
+          <h3>Cool Clickers</h3>
+          <p>Six animal clicker adventures! Click cats, dogs, birds, hamsters, foxes, and pandas to build your empire.</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Trivia -->
+    <a href="animal-trivia.html" class="feature-card trivia-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🧠</span>
+        <div class="feature-card-content">
+          <h3>Animal Trivia</h3>
+          <p>Test your animal knowledge with fun quiz questions about amazing creatures from around the world!</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Quests -->
+    <a href="animal-quests.html" class="feature-card quests-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">📜</span>
+        <div class="feature-card-content">
+          <h3>Quests</h3>
+          <p>Complete daily quests by playing minigames! Earn coins & unlock themes. <span id="questBadge" style="background:var(--gold);color:#000;padding:1px 8px;border-radius:10px;font-size:11px;"></span></p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Memory -->
+    <a href="animal-memory.html" class="feature-card memory-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🃏</span>
+        <div class="feature-card-content">
+          <h3>Animal Memory</h3>
+          <p>Flip cards and match adorable animal pairs! Three difficulty levels to test your memory.</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Wallpapers -->
+    <a href="animal-wallpapers.html" class="feature-card wallpaper-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🖼️</span>
+        <div class="feature-card-content">
+          <h3>Wallpapers</h3>
+          <p>Browse and download beautiful high-resolution animal photos for your desktop or phone!</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Catch -->
+    <a href="animal-catch.html" class="feature-card catch-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🎯</span>
+        <div class="feature-card-content">
+          <h3>Animal Catch</h3>
+          <p>Move your basket to catch falling animals before they hit the ground!</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Hangman -->
+    <a href="animal-hangman.html" class="feature-card hangman-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">✏️</span>
+        <div class="feature-card-content">
+          <h3>Animal Hangman</h3>
+          <p>Guess the animal word before the drawing is complete! 20 words to solve.</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Scramble -->
+    <a href="animal-scramble.html" class="feature-card scramble-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🔤</span>
+        <div class="feature-card-content">
+          <h3>Animal Scramble</h3>
+          <p>Unscramble mixed-up animal words before the timer runs out!</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Animal Typing -->
+    <a href="animal-typing.html" class="feature-card typing-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">⌨️</span>
+        <div class="feature-card-content">
+          <h3>Animal Typing</h3>
+          <p>Type animal names as fast as you can before they escape off the screen!</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- Habitat Match -->
+    <a href="animal-habitat.html" class="feature-card habitat-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🌍</span>
+        <div class="feature-card-content">
+          <h3>Habitat Match</h3>
+          <p>Match each animal to where it lives! Learn fun facts about their homes.</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <!-- CatQuest -->
+    <a href="catquest.html" class="feature-card catquest-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🐱</span>
+        <div class="feature-card-content">
+          <h3>CatQuest</h3>
+          <p>Two adventures in one! Classic text RPG or explore a giant map with dice-roll battles!</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+    <a href="animal-compete.html" class="feature-card comp-card">
+      <div class="feature-card-inner">
+        <span class="feature-card-icon">🏆</span>
+        <div class="feature-card-content">
+          <h3>Compete</h3>
+          <p>Race a bot in Trivia, Scramble & Hangman! First to the target wins.</p>
+        </div>
+        <span class="feature-card-arrow">▶</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-value">13</div>
+      <div class="stat-label">Minigames</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">40</div>
+      <div class="stat-label">Trivia Questions</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">20</div>
+      <div class="stat-label">Memory Animals</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">HD</div>
+      <div class="stat-label">Wallpapers</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Animal Search ──
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const doneBtn = document.getElementById('doneBtn');
+const resultCard = document.getElementById('resultCard');
+const resultContent = document.getElementById('resultContent');
+
+// ── Quest badge ──
+(function updateQuestBadge() {
+  try {
+    var d = JSON.parse(localStorage.getItem('qd2'));
+    var p = JSON.parse(localStorage.getItem('qp2') || '{}');
+    var badge = document.getElementById('questBadge');
+    if (!badge) return;
+    if (d && d.quests) {
+      var done = d.quests.filter(function(q){return q.claimed;}).length;
+      var claimable = d.quests.filter(function(q){return !q.claimed && q.progress >= q.target;}).length;
+      var total = d.quests.length;
+      if (claimable > 0) badge.textContent = '🎁 ' + claimable + ' ready!';
+      else if (done >= total) badge.textContent = '✅ All done!';
+      else badge.textContent = done + '/' + total + ' done';
+      badge.style.display = 'inline-block';
+    }
+    if (p && p.coins > 0) {
+      badge.textContent = (badge.textContent || '') + ' | 🪙' + p.coins;
+    }
+  } catch(e) {}
+})();
+
+// Search on Enter key
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') doSearch();
+});
+
+async function doSearch(query) {
+  const q = (query || searchInput.value).trim();
+  if (!q) return;
+
+  searchInput.value = q;
+  searchBtn.disabled = true;
+  searchBtn.textContent = '⏳ ...';
+  resultCard.classList.add('show');
+  questSend({ searchesDone: 1 });
+  doneBtn.classList.add('show');
+  resultContent.innerHTML = '<div class="result-loading">🔍 Searching Wikipedia for <strong>' + q + '</strong>…</div>';
+
+  try {
+    const summaryUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(q);
+    const summaryRes = await fetch(summaryUrl);
+    if (!summaryRes.ok) throw new Error('Not found');
+    const data = await summaryRes.json();
+
+    const title = data.title || q;
+    const extract = data.extract || 'No description available on Wikipedia.';
+    const pageUrl = data.content_urls?.desktop?.page || 'https://en.wikipedia.org/wiki/' + encodeURIComponent(q);
+    let imageUrl = data.originalimage?.source || data.thumbnail?.source || null;
+
+    // ── If no image from summary, try pageimages API + Commons ──
+    if (!imageUrl) {
+      try {
+        const imgRes = await fetch('https://en.wikipedia.org/w/api.php?action=query&titles=' + encodeURIComponent(title) +
+          '&prop=pageimages&pithumbsize=800&format=json&origin=*');
+        const imgData = await imgRes.json();
+        const pages = imgData.query?.pages;
+        if (pages) {
+          for (const p of Object.values(pages)) {
+            if (p.thumbnail?.source) { imageUrl = p.thumbnail.source; break; }
+          }
+        }
+      } catch (e) {}
+      // Also try Commons category
+      if (!imageUrl) {
+        try {
+          const cmRes = await fetch('https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers' +
+            '&cmtitle=' + encodeURIComponent('Category:' + title.replace(/ /g, '_')) +
+            '&cmtype=file&cmlimit=1&format=json&origin=*');
+          const cmData = await cmRes.json();
+          const first = cmData.query?.categorymembers?.[0];
+          if (first) {
+            const fiRes = await fetch('https://commons.wikimedia.org/w/api.php?action=query&titles=' +
+              encodeURIComponent(first.title) + '&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*');
+            const fiData = await fiRes.json();
+            for (const p of Object.values(fiData.query?.pages || {})) {
+              if (p.imageinfo?.[0]?.thumburl) { imageUrl = p.imageinfo[0].thumburl; break; }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    // ── Fetch plain-text intro to find habitat ──
+    let habitatText = '';
+    try {
+      const queryUrl = 'https://en.wikipedia.org/w/api.php?action=query&titles=' + encodeURIComponent(title) +
+        '&prop=extracts&exintro=1&explaintext=1&format=json&origin=*';
+      const queryRes = await fetch(queryUrl);
+      const queryData = await queryRes.json();
+      const pages = queryData.query.pages;
+      const page = pages[Object.keys(pages)[0]];
+      if (page && page.extract) habitatText = page.extract;
+    } catch (e) { /* optional */ }
+
+    // ── Extract "where it lives" ──
+    let habitatSentence = '';
+    if (habitatText) {
+      const patterns = [
+        /(?:native to|found in|endemic to|lives in|inhabits|distributed across|throughout|occurs in|is native)[^.]+/i,
+        /(?:is a[^.]+(?:native|found|endemic|located)[^.]+)/i,
+        /(?:It is[^.]+(?:native|found|endemic)[^.]+)/i,
+      ];
+      for (const pat of patterns) {
+        const m = habitatText.match(pat);
+        if (m) { habitatSentence = m[0].trim(); break; }
+      }
+      if (!habitatSentence) {
+        const firstSent = habitatText.split('.')[0];
+        const regions = /\b(Africa|Asia|Europe|Australia|America|Atlantic|Pacific|Indian|Arctic|Antarctic|China|India|Brazil|Mexico|Canada|Japan|Indonesia|Madagascar|Amazon|Sahara|Himalaya|Andes|rainforest|forest|ocean|river|lake|mountain|desert|grassland|tundra|savanna|wetland|reef|jungle|island)\b/i;
+        if (regions.test(firstSent)) habitatSentence = firstSent;
+      }
+    }
+
+    let habitatHtml = '';
+    if (habitatSentence) {
+      habitatHtml = '<div class="result-habitat"><span class="habitat-icon">🌍</span> <span class="habitat-label">Where it lives:</span> ' + habitatSentence + '.</div>';
+    }
+
+    // ── Build image HTML ──
+    let imgHtml = '';
+    if (imageUrl) {
+      imgHtml = '<img class="result-img" src="' + imageUrl + '" alt="' + title + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+                '<div class="result-img-placeholder" style="display:none">📸</div>';
+    } else {
+      const emojiMap = {
+        'red panda':'🦝','snow leopard':'🐆','blue whale':'🐋','emperor penguin':'🐧',
+        'killer whale':'🐋','polar bear':'🐻‍❄️','giant panda':'🐼',
+        'cat':'🐱','dog':'🐶','bird':'🐦','fish':'🐟','fox':'🦊','panda':'🐼',
+        'hamster':'🐹','rabbit':'🐰','bear':'🐻','lion':'🦁','tiger':'🐯',
+        'elephant':'🐘','monkey':'🐵','whale':'🐋','penguin':'🐧','owl':'🦉',
+        'frog':'🐸','snake':'🐍','turtle':'🐢','horse':'🐴','cow':'🐮',
+        'pig':'🐷','sheep':'🐑','chicken':'🐔','duck':'🦆','wolf':'🐺',
+        'deer':'🦌','shark':'🦈','octopus':'🐙','butterfly':'🦋','bee':'🐝',
+        'ladybug':'🐞','dragon':'🐉','unicorn':'🦄','dinosaur':'🦖','axolotl':'🦎'
+      };
+      const lowerTitle = title.toLowerCase();
+      let emoji = '📸';
+      for (const [key, val] of Object.entries(emojiMap)) {
+        if (lowerTitle.includes(key)) { emoji = val; break; }
+      }
+      imgHtml = '<div class="result-img-placeholder">' + emoji + '</div>';
+    }
+
+    resultContent.innerHTML =
+      imgHtml +
+      '<div class="result-body">' +
+        '<div class="result-title">📖 ' + title + '</div>' +
+        habitatHtml +
+        '<div class="result-fact">' + extract + '</div>' +
+        '<div class="result-source">📚 Source: <a href="' + pageUrl + '" target="_blank" rel="noopener">Wikipedia →</a></div>' +
+      '</div>';
+
+  } catch (err) {
+    resultContent.innerHTML = '<div class="result-error">😿 No results found for "<strong>' + q + '</strong>".<br>Try a different spelling or animal name!</div>';
+  }
+
+  searchBtn.disabled = false;
+  searchBtn.textContent = '🔍 Search';
+}
+
+function closeResult() {
+  resultCard.classList.remove('show');
+  doneBtn.classList.remove('show');
+  searchInput.value = '';
+}
+</script>
+
+<button id="removeThemeBtn" onclick="var b=document.getElementById('removeThemeBtn');if(b.textContent==='🚫 Remove Theme'){b.textContent='❓ Are you sure?';b.style.borderColor='#f85149';b.style.color='#f85149'}else{var el=document.querySelector('style[id^=theme-]');if(el)el.remove();localStorage.removeItem('activeTheme');localStorage.removeItem('activeThemeCSS');if(b)b.remove()}" style="position:fixed;top:16px;left:70px;z-index:161;padding:8px 14px;border-radius:10px;border:1px solid #666;background:rgba(22,27,34,0.85);color:#999;font-family:Chewy,cursive;font-size:12px;cursor:pointer;display:none;backdrop-filter:blur(8px);">🚫 Remove Theme</button>
+
+<!-- 🎵 Music Button -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusicPanel()" title="Music">🎵</button>
+<div class="music-panel" id="musicPanel">
+  <button class="music-close" id="musicClose" onclick="toggleMusicPanel()">✕</button>
+  <div class="music-search-row">
+    <input type="text" class="music-search-input" id="musicSearchInput" placeholder="Search a song or artist..." autocomplete="off">
+    <button class="music-search-btn" onclick="searchMusic()">🔍</button>
+  </div>
+  <div class="music-results" id="musicResults"></div>
+  <div class="music-now-playing" id="musicNowPlaying"></div>
+  <audio id="musicAudio" style="display:none"></audio>
+</div>
+
+<script>
+// ── Music Player ──
+var currentTrackUrl = '';
+var trackList = [];        // { url, name, artist, artwork }
+var currentTrackIdx = -1;
+
+function toggleMusicPanel() {
+  var panel = document.getElementById('musicPanel');
+  panel.classList.toggle('show');
+}
+
+async function searchMusic() {
+  var q = document.getElementById('musicSearchInput').value.trim();
+  if (!q) return;
+  var results = document.getElementById('musicResults');
+  results.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);">🔍 Searching...</div>';
+  try {
+    var res = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&limit=15');
+    var data = await res.json();
+    if (!data.results || data.results.length === 0) {
+      results.innerHTML = '<div style="text-align:center;padding:20px;color:#f85149;">No songs found for "' + q + '"</div>';
+      return;
+    }
+    trackList = data.results.map(function(s) {
+      return { url: s.previewUrl, name: s.trackName, artist: s.artistName, artwork: s.artworkUrl100 };
+    });
+    currentTrackIdx = trackList.findIndex(function(t) { return t.url === currentTrackUrl; });
+
+    results.innerHTML = trackList.map(function(song, i) {
+      var isPlaying = currentTrackUrl === song.url;
+      return '<div class="music-result-item' + (isPlaying ? ' playing' : '') + '" onclick="playTrackIdx(' + i + ')">' +
+        '<img class="music-result-art" src="' + (song.artwork || '') + '" alt="" onerror="this.style.display=\'none\'">' +
+        '<div class="music-result-info"><div class="music-result-title">' + song.name + '</div><div class="music-result-artist">' + song.artist + '</div></div>' +
+        '<span class="music-result-play">' + (isPlaying ? '🎵' : '▶') + '</span>' +
+      '</div>';
+    }).join('');
+  } catch(e) {
+    results.innerHTML = '<div style="text-align:center;padding:20px;color:#f85149;">Something went wrong. Try again!</div>';
+  }
+}
+
+function playTrackIdx(i) {
+  if (i < 0 || i >= trackList.length) return;
+  var song = trackList[i];
+  var audio = document.getElementById('musicAudio');
+  var np = document.getElementById('musicNowPlaying');
+  var btn = document.getElementById('musicBtn');
+  if (currentTrackUrl === song.url && !audio.paused) {
+    audio.pause();
+    return;
+  }
+  currentTrackUrl = song.url;
+  questSend({ songsPlayed: 1 });
+  currentTrackIdx = i;
+  audio.src = song.url;
+  audio.play().catch(function(){});
+  var total = trackList.length;
+  np.innerHTML = '🎵 <strong>' + song.name + '</strong> — ' + song.artist + ' <span style="opacity:0.6;font-size:11px;">(' + (i+1) + '/' + total + ')</span>';
+  np.classList.add('show');
+  // Save to localStorage for cross-page persistence
+  localStorage.setItem('music_now', JSON.stringify({
+    trackIdx: i, trackList: trackList, timestamp: Date.now(), query: document.getElementById('musicSearchInput').value.trim()
+  }));
+  renderTrackHighlight();
+}
+
+function playNext() {
+  if (trackList.length === 0) return;
+  currentTrackIdx = (currentTrackIdx + 1) % trackList.length;
+  playTrackIdx(currentTrackIdx);
+}
+
+function renderTrackHighlight() {
+  var items = document.querySelectorAll('.music-result-item');
+  items.forEach(function(item, i) {
+    item.classList.remove('playing');
+    var span = item.querySelector('.music-result-play');
+    if (span) span.textContent = '▶';
+  });
+  if (currentTrackIdx >= 0 && items[currentTrackIdx]) {
+    items[currentTrackIdx].classList.add('playing');
+    var s = items[currentTrackIdx].querySelector('.music-result-play');
+    if (s) s.textContent = '🎵';
+  }
+}
+
+// Auto-advance when track ends
+document.getElementById('musicAudio').addEventListener('ended', function() {
+  playNext();
+});
+
+document.getElementById('musicAudio').addEventListener('play', function() {
+  document.getElementById('musicBtn').classList.add('playing');
+  document.getElementById('musicBtn').textContent = '🎶';
+});
+
+document.getElementById('musicAudio').addEventListener('pause', function() {
+  if (!currentTrackUrl) {
+    document.getElementById('musicBtn').classList.remove('playing');
+    document.getElementById('musicBtn').textContent = '🎵';
+  }
+  localStorage.setItem('music_now', JSON.stringify({
+    trackIdx: currentTrackIdx, trackList: trackList, timestamp: Date.now(), query: document.getElementById('musicSearchInput').value.trim()
+  }));
+});
+
+// Resume music across pages
+(function resumeMusic() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('music_now'));
+    if (!saved || !saved.trackList || !saved.trackList[saved.trackIdx]) return;
+    // Only resume if set within the last 10 seconds (means user just navigated)
+    if (Date.now() - saved.timestamp > 10000) {
+      localStorage.removeItem('music_now');
+      return;
+    }
+    trackList = saved.trackList;
+    currentTrackIdx = saved.trackIdx;
+    currentTrackUrl = saved.trackList[saved.trackIdx].url;
+    if (saved.query) {
+      document.getElementById('musicSearchInput').value = saved.query;
+    }
+    var audio = document.getElementById('musicAudio');
+    audio.src = currentTrackUrl;
+    audio.play().then(function() {
+      var song = trackList[currentTrackIdx];
+      var np = document.getElementById('musicNowPlaying');
+      np.innerHTML = '🎵 <strong>' + song.name + '</strong> — ' + song.artist + ' <span style="opacity:0.6;font-size:11px;">(' + (currentTrackIdx+1) + '/' + trackList.length + ')</span>';
+      np.classList.add('show');
+    }).catch(function(){});
+  } catch(e) {}
+})();
+
+document.getElementById('musicSearchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') searchMusic();
+});
+</script>
+
+<script>
+// ── Shared wallpaper ──
+(function(){
+  var wp = localStorage.getItem('animalWallpaper');
+  if (wp) {
+    document.body.style.backgroundImage = 'url(' + wp + ')';
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundBlendMode = 'darken';
+    document.body.style.backgroundColor = 'rgba(0,0,0,0.65)';
+    var rmBtn = document.createElement('button');
+    rmBtn.textContent = '✕ Remove Wallpaper';
+    rmBtn.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer;transition:all 0.2s';
+    rmBtn.onmouseover = function(){ this.style.background = 'rgba(248,81,73,0.25)'; this.style.transform = 'translateY(-2px)'; };
+    rmBtn.onmouseout = function(){ this.style.background = 'rgba(248,81,73,0.12)'; this.style.transform = ''; };
+    rmBtn.onclick = function(){
+      document.body.style.backgroundImage = '';
+      document.body.style.backgroundBlendMode = '';
+      document.body.style.backgroundColor = '';
+      localStorage.removeItem('animalWallpaper');
+      rmBtn.remove();
+    };
+    document.body.appendChild(rmBtn);
+  }
+})();
+</script>
+
+
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>
+function questSend(obj){try{var curr=JSON.parse(localStorage.getItem("questIncoming")||"{}");for(var k in obj){if(obj.hasOwnProperty(k))curr[k]=(curr[k]||0)+obj[k];}localStorage.setItem("questIncoming",JSON.stringify(curr));}catch(e){}}
+questSend({gamesOpened:1});
+</script>
+<script>
+(function(){if(localStorage.getItem("activeThemeCSS")){var b=document.getElementById("removeThemeBtn");if(b)b.style.display="flex";}})();
+document.addEventListener('click',function(e){var b=document.getElementById('removeThemeBtn');if(b&&e.target!==b&&b.textContent==='❓ Are you sure?'){b.textContent='🚫 Remove Theme';b.style.borderColor='#666';b.style.color='#999';}});
+</script>
+
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

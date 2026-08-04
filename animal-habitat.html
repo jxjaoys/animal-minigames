@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Habitat Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card-bg:#161b22;--border:#30363d;--text:#e6edf3;--text-dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--gold:#f5c518;--red:#f85149}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Chewy,cursive;min-height:100vh;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+.page{max-width:520px;width:100%;padding:32px 24px}
+.back-btn{display:inline-block;padding:10px 20px;background:rgba(255,255,255,.05);border:1px solid #333;border-radius:10px;color:var(--text-dim);text-decoration:none;font-size:15px;transition:all .2s;margin-bottom:16px}
+.back-btn:hover{background:rgba(255,255,255,.1);border-color:#666;color:var(--text)}
+.header{text-align:center;margin-bottom:16px}
+.header h1{font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--green),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:14px;color:var(--text-dim)}
+.stats-row{display:flex;justify-content:center;gap:32px;margin-bottom:10px}
+.stat{text-align:center}
+.stat-val{font-size:24px;font-weight:800;color:var(--gold)}
+.stat-lbl{font-size:11px;color:var(--text-dim);text-transform:uppercase}
+.shop-label{font-size:13px;color:var(--gold);margin-bottom:4px}
+.shop-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.shop-item2{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:10px;background:var(--card-bg);border:2px solid var(--border);cursor:pointer;transition:all .2s;min-width:55px}
+.shop-item2:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 4px 12px rgba(245,197,24,.12)}
+.shop-item2.owned{border-color:var(--green);background:rgba(63,185,80,.05)}
+.shop-item2.too-expensive{opacity:.35;cursor:not-allowed}
+.shop-item2.too-expensive:hover{border-color:var(--border);transform:none;box-shadow:none}
+.si-icon{font-size:22px}
+.si-name{font-size:9px;color:var(--text-dim)}
+.si-cost{font-size:11px;color:var(--gold);font-weight:700}
+.shop-item2.owned .si-cost{color:var(--green)}
+.collection-row{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:4px;min-height:20px}
+.coll-item{font-size:18px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.03);cursor:pointer;transition:all .2s}
+.coll-item.equipped{border:2px solid var(--gold);box-shadow:0 0 10px rgba(245,197,24,.4);animation:eqPulse 1.5s ease-in-out infinite}
+@keyframes eqPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes driftDown{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(100vh) rotate(360deg)}}
+.toast2{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;padding:8px 20px;border-radius:8px;font-weight:600;font-size:13px;z-index:9999;animation:toastIn2 .3s ease,toastOut2 .3s ease 2s forwards;pointer-events:none;font-family:Chewy,cursive}
+@keyframes toastIn2{from{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+@keyframes toastOut2{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+.animal-card{text-align:center;padding:20px;background:var(--card-bg);border:2px solid var(--border);border-radius:16px;margin-bottom:12px}
+.animal-emoji{font-size:72px;display:block;margin-bottom:8px}
+.animal-name{font-size:24px;font-weight:800}
+.animal-question{font-size:14px;color:var(--text-dim);margin-top:4px}
+.habitats{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:400px;margin:0 auto}
+.habitat-btn{padding:18px 14px;border-radius:14px;border:2px solid var(--border);background:var(--card-bg);color:var(--text);font-family:Chewy,cursive;font-size:18px;cursor:pointer;transition:all .2s;text-align:center}
+.habitat-btn:hover{border-color:var(--accent);background:rgba(88,166,255,.06);transform:translateY(-2px)}
+.habitat-btn .hb-icon{font-size:32px;display:block;margin-bottom:4px}
+.habitat-btn.correct{border-color:var(--green)!important;background:rgba(63,185,80,.12)!important;animation:popCorrect .4s ease}
+.habitat-btn.wrong{border-color:var(--red)!important;background:rgba(248,81,73,.08)!important;animation:shake .4s ease}
+@keyframes popCorrect{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.feedback{text-align:center;font-size:16px;min-height:24px;margin-top:10px}
+.feedback.correct-fb{color:#7ee787}
+.feedback.wrong-fb{color:var(--red)}
+.fact-box{padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-top:10px;font-size:13px;color:var(--text-dim);line-height:1.5;display:none}
+.fact-box.show{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.next-btn{display:block;margin:12px auto 0;padding:12px 28px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-family:Chewy,cursive;font-size:17px;cursor:pointer;display:none}
+.next-btn.show{display:block}
+.next-btn:hover{opacity:.85;transform:translateY(-1px)}
+@media(max-width:450px){.habitats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+<a href="index.html" class="back-btn">⬅ Back to Home</a>
+<div class="header"><h1>🌍 Habitat Match</h1><p>Match each animal to its correct habitat!</p></div>
+<div class="stats-row">
+<div class="stat"><div class="stat-val" id="score">0</div><div class="stat-lbl">Score</div></div>
+<div class="stat"><div class="stat-val" id="streak">0</div><div class="stat-lbl">Streak</div></div>
+<div class="stat"><div class="stat-val" id="best">-</div><div class="stat-lbl">Best</div></div>
+</div>
+<div class="shop-label">🛒 Spend score:</div>
+<div class="collection-row" id="collectionRow"><span class="coll-empty">Buy badges below!</span></div>
+<div class="shop-row"><div class="shop-item2" onclick="buyBadge(30,'penguin')"><span class="si-icon">🐧</span><span class="si-name">Penguin</span><span class="si-cost">30</span></div><div class="shop-item2" onclick="buyBadge(50,'lion')"><span class="si-icon">🦁</span><span class="si-name">Lion</span><span class="si-cost">50</span></div><div class="shop-item2" onclick="buyBadge(70,'polar')"><span class="si-icon">🐻‍❄️</span><span class="si-name">Polar</span><span class="si-cost">70</span></div><div class="shop-item2" onclick="buyBadge(100,'eagle')"><span class="si-icon">🦅</span><span class="si-name">Eagle</span><span class="si-cost">100</span></div><div class="shop-item2" onclick="buyBadge(150,'snowleopard')"><span class="si-icon">🐆</span><span class="si-name">Snow Leo</span><span class="si-cost">150</span></div><div class="shop-item2" onclick="buyBadge(250,'champion')"><span class="si-icon">👑</span><span class="si-name">Champ</span><span class="si-cost">250</span></div></div>
+<div class="animal-card">
+<span class="animal-emoji" id="animalEmoji">🐧</span>
+<div class="animal-name" id="animalName">Penguin</div>
+<div class="animal-question">Where does this animal live?</div>
+</div>
+<div class="habitats" id="habitats"></div>
+<div class="feedback" id="feedback"></div>
+<div class="fact-box" id="factBox"></div>
+<button class="next-btn" id="nextBtn" onclick="nextAnimal()">Next ▶</button>
+</div>
+
+<script>
+var ANIMALS=[{name:"Penguin",emoji:"🐧",habitat:"Icy Antarctica",fact:"Emperor penguins huddle together in groups of thousands to stay warm in -60°C temperatures!"},{name:"Camel",emoji:"🐪",habitat:"Hot Desert",fact:"Camels can drink 40 gallons of water in one go and their humps store fat, not water!"},{name:"Monkey",emoji:"🐵",habitat:"Tropical Jungle",fact:"Spider monkeys use their tails as a fifth limb — strong enough to hold their entire body weight!"},{name:"Polar Bear",emoji:"🐻‍❄️",habitat:"Arctic Ice",fact:"A polar bear's skin is actually black to absorb heat — their fur only looks white!"},{name:"Dolphin",emoji:"🐬",habitat:"Deep Ocean",fact:"Dolphins sleep with one eye open and only half their brain at a time so they don't drown!"},{name:"Lion",emoji:"🦁",habitat:"African Savanna",fact:"A lion's roar can be heard 5 miles away — they use it to communicate with their pride!"},{name:"Panda",emoji:"🐼",habitat:"Bamboo Forest",fact:"Pandas spend 12 hours a day eating bamboo — up to 40 pounds of it!"},{name:"Frog",emoji:"🐸",habitat:"Wetland Swamp",fact:"Some frogs can freeze solid in winter, stop their heart, and thaw out alive in spring!"},{name:"Eagle",emoji:"🦅",habitat:"High Mountains",fact:"Eagles can spot a rabbit from 2 miles away — their eyesight is 8x better than humans!"},{name:"Octopus",emoji:"🐙",habitat:"Coral Reef",fact:"Octopuses are masters of disguise — they can change color, texture, and shape in under a second!"},{name:"Kangaroo",emoji:"🦘",habitat:"Australian Outback",fact:"Kangaroos can't walk backwards and newborns are only 1 inch long — the size of a jellybean!"},{name:"Tiger",emoji:"🐯",habitat:"Asian Rainforest",fact:"A tiger's stripes are unique like fingerprints — no two tigers have the same pattern!"},{name:"Wolf",emoji:"🐺",habitat:"Cold Tundra",fact:"Wolf packs can have up to 30 members and they howl to communicate across 10 miles of territory!"},{name:"Parrot",emoji:"🦜",habitat:"Tropical Rainforest",fact:"Some parrots can live over 80 years and learn to identify colors, count, and speak hundreds of words!"},{name:"Crocodile",emoji:"🐊",habitat:"Muddy River",fact:"Crocodiles have been around for 200 million years — they survived the dinosaur extinction!"},{name:"Owl",emoji:"🦉",habitat:"Dark Forest",fact:"Owls can rotate their heads 270 degrees — they have 14 neck vertebrae instead of the usual 7!"},{name:"Shark",emoji:"🦈",habitat:"Deep Ocean",fact:"Sharks have been around for 400 million years — older than trees! They have no bones, only cartilage."},{name:"Sloth",emoji:"🦥",habitat:"Tropical Jungle",fact:"Sloths move so slowly that algae grows on their fur — giving them natural green camouflage!"},{name:"Flamingo",emoji:"🦩",habitat:"Shallow Lagoon",fact:"Flamingos are born gray and turn pink from eating algae and shrimp — it takes about 2 years!"},{name:"Bison",emoji:"🦬",habitat:"Grassy Prairie",fact:"Bison are the largest land animal in North America — they can run 35 mph and jump 6 feet high!"},{name:"Snow Leopard",emoji:"🐆",habitat:"High Mountains",fact:"Only about 4,000 snow leopards remain in the wild — endangered due to poaching and habitat loss!"},{name:"Sea Turtle",emoji:"🐢",habitat:"Coral Reef",fact:"6 out of 7 sea turtle species are endangered — plastic pollution and fishing nets are their biggest threats!"},{name:"Rhino",emoji:"🦏",habitat:"African Savanna",fact:"Rhinos are critically endangered — only about 27,000 remain worldwide due to poaching for their horns!"},{name:"Orangutan",emoji:"🦧",habitat:"Tropical Rainforest",fact:"Orangutans share 97% of our DNA but are critically endangered — only about 100,000 left in the wild!"},{name:"Blue Whale",emoji:"🐋",habitat:"Deep Ocean",fact:"Blue whales were hunted to near extinction — only 10,000-25,000 remain today, down from 350,000!"},{name:"Amur Leopard",emoji:"🐆",habitat:"Cold Tundra",fact:"The Amur leopard is the rarest big cat on Earth — fewer than 100 remain in the wild!"},{name:"Giant Panda",emoji:"🐼",habitat:"Bamboo Forest",fact:"Pandas were once critically endangered — conservation efforts have brought them back, but only 1,864 remain!"},{name:"Asian Elephant",emoji:"🐘",habitat:"Asian Rainforest",fact:"Asian elephants are endangered — only about 40,000-50,000 remain in the wild, threatened by habitat loss!"},{name:"Vaquita",emoji:"🐬",habitat:"Shallow Lagoon",fact:"The vaquita is the most endangered marine mammal — fewer than 10 individuals remain on Earth!"},{name:"Mountain Gorilla",emoji:"🦍",habitat:"High Mountains",fact:"Mountain gorillas were once down to just 250 individuals — conservation has brought them back to over 1,000!"}];
+var HABITATS=["Icy Antarctica","Hot Desert","Tropical Jungle","Arctic Ice","Deep Ocean","African Savanna","Bamboo Forest","Wetland Swamp","High Mountains","Coral Reef","Australian Outback","Asian Rainforest","Cold Tundra","Tropical Rainforest","Muddy River","Dark Forest","Shallow Lagoon","Grassy Prairie"];
+var score=0,streak=0,bestScore=0,currentAnimal=null,answered=false;
+var collection=[],equipped='';
+try{bestScore=parseInt(localStorage.getItem('habitatBest'))||0;}catch(e){}
+try{collection=JSON.parse(localStorage.getItem('habitatColl')||'[]');}catch(e){}
+try{equipped=localStorage.getItem('habitatEq')||'';}catch(e){}
+document.getElementById('best').textContent=bestScore>0?bestScore:'-';
+renderShopColl();
+if(equipped)startEffect(equipped);
+nextAnimal();
+
+function nextAnimal(){
+answered=false;
+document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';
+document.getElementById('factBox').className='fact-box';document.getElementById('nextBtn').className='next-btn';
+document.querySelectorAll('.habitat-btn').forEach(function(b){b.className='habitat-btn';b.disabled=false;});
+currentAnimal=ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
+document.getElementById('animalEmoji').textContent=currentAnimal.emoji;
+document.getElementById('animalName').textContent=currentAnimal.name;
+var correct=currentAnimal.habitat;
+var wrongs=HABITATS.filter(function(h){return h!==correct;}).sort(function(){return Math.random()-0.5;}).slice(0,3);
+var options=[correct].concat(wrongs).sort(function(){return Math.random()-0.5;});
+document.getElementById('habitats').innerHTML=options.map(function(h){
+var icon=h.includes('Antarctic')||h.includes('Ice')||h.includes('Arctic')||h.includes('Tundra')?'❄️':h.includes('Desert')||h.includes('Outback')?'🏜️':h.includes('Jungle')||h.includes('Rainforest')||h.includes('Forest')?'🌴':h.includes('Ocean')||h.includes('Reef')||h.includes('Lagoon')?'🌊':h.includes('Savanna')||h.includes('Prairie')||h.includes('Grass')?'🌾':h.includes('Mountain')?'🏔️':h.includes('Swamp')||h.includes('River')||h.includes('Wetland')?'🌿':'🌍';
+return'<button class="habitat-btn" onclick="checkHabitat(\''+h.replace(/'/g,"\\'")+'\',this)"><span class="hb-icon">'+icon+'</span>'+h+'</button>';
+}).join('');
+}
+
+function checkHabitat(chosen,btn){
+if(answered)return;answered=true;
+document.querySelectorAll('.habitat-btn').forEach(function(b){b.disabled=true;});
+var fb=document.getElementById('feedback'),factBox=document.getElementById('factBox');
+if(chosen===currentAnimal.habitat){
+btn.classList.add('correct');var pts=10+streak*2;score+=pts;streak++;
+document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
+renderShopColl();
+fb.textContent='✅ Correct! +'+pts+' points';fb.className='feedback correct-fb';
+if(score>bestScore){bestScore=score;localStorage.setItem('habitatBest',bestScore);document.getElementById('best').textContent=bestScore;}
+}else{
+btn.classList.add('wrong');streak=0;document.getElementById('streak').textContent='0';
+fb.textContent='❌ Wrong! The correct answer is '+currentAnimal.habitat;fb.className='feedback wrong-fb';
+document.querySelectorAll('.habitat-btn').forEach(function(b){if(b.textContent.trim()===currentAnimal.habitat)b.classList.add('correct');});
+}
+factBox.textContent='📚 '+currentAnimal.fact;factBox.className='fact-box show';
+document.getElementById('nextBtn').className='next-btn show';
+}
+
+function buyBadge(cost,type){
+if(collection.indexOf(type)>=0){toggleEquip(type);return;}
+if(score<cost){showToast2('Need '+cost+' score!');return;}
+score-=cost;collection.push(type);localStorage.setItem('habitatColl',JSON.stringify(collection));document.getElementById('score').textContent=score;
+equipped=type;localStorage.setItem('habitatEq',equipped);startEffect(equipped);renderShopColl();showToast2('✅ Badge equipped!');
+}
+var effectDiv=null;
+function toggleEquip(type){
+if(equipped===type){equipped='';localStorage.setItem('habitatEq','');stopEffect();}
+else{equipped=type;localStorage.setItem('habitatEq',equipped);startEffect(equipped);}
+renderShopColl();showToast2(equipped?'✨ Equipped!':'Effect off');
+}
+function startEffect(type){
+stopEffect();effectDiv=document.createElement('div');effectDiv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:300;';document.body.appendChild(effectDiv);
+var emojis={penguin:'🐧',lion:'🦁',polar:'❄️',eagle:'🦅',snowleopard:'🐆',champion:'✨'},emoji=emojis[type]||'✨';
+(function spawn(){if(!effectDiv||!document.body.contains(effectDiv))return;var p=document.createElement('span');p.textContent=emoji;p.style.cssText='position:fixed;pointer-events:none;z-index:301;animation:driftDown '+(2+Math.random()*3)+'s linear forwards;left:'+Math.random()*100+'vw;top:-20px;font-size:'+(14+Math.random()*18)+'px;';effectDiv.appendChild(p);setTimeout(function(){p.remove();},4000);setTimeout(spawn,500+Math.random()*1000);})();
+}
+function stopEffect(){if(effectDiv){effectDiv.remove();effectDiv=null;}}
+function renderShopColl(){
+var row=document.getElementById('collectionRow');
+if(collection.length===0)row.innerHTML='<span class="coll-empty">Buy badges below!</span>';
+else{var map={penguin:'🐧',lion:'🦁',polar:'🐻‍❄️',eagle:'🦅',snowleopard:'🐆',champion:'👑'};row.innerHTML=collection.map(function(t){var isEq=equipped===t;return'<span class="coll-item'+(isEq?' equipped':'')+'" onclick="buyBadge(0,\''+t+'\')" title="'+(isEq?'Equipped':'Click to equip')+'">'+(map[t]||'⭐')+'</span>';}).join('');}
+document.querySelectorAll('.shop-item2').forEach(function(item){var costText=item.querySelector('.si-cost').textContent;var cost=parseInt(costText);item.classList.remove('owned','too-expensive');var onclick=item.getAttribute('onclick')||'';for(var i=0;i<collection.length;i++){if(onclick.indexOf(collection[i])>=0)item.classList.add('owned');}if(!item.classList.contains('owned')&&score<cost)item.classList.add('too-expensive');});
+}
+function showToast2(msg){var e=document.querySelector('.toast2');if(e)e.remove();var t=document.createElement('div');t.className='toast2';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2500);}
+</script>
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="✕ Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

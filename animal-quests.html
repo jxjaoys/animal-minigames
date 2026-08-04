@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📜 Daily Quests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0d1117; --card-bg: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e; --accent: #58a6ff; --green: #3fb950; --gold: #f5c518; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: Chewy, cursive; min-height: 100vh; display: flex; align-items: center; justify-content: center; user-select: none; }
+.page { max-width: 560px; width: 100%; padding: 32px 24px; }
+.back-btn { display: inline-block; padding: 10px 20px; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; color: var(--text-dim); text-decoration: none; font-size: 15px; transition: all 0.2s; margin-bottom: 24px; }
+.back-btn:hover { background: rgba(255,255,255,0.1); border-color: #666; color: var(--text); }
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 { font-size: 38px; font-weight: 800; color: var(--gold); }
+.header p { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+.stats-row { display: flex; justify-content: center; gap: 32px; margin-bottom: 24px; }
+.stat { text-align: center; }
+.stat-val { font-size: 22px; font-weight: 800; color: var(--gold); }
+.stat-lbl { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+.daily-status { text-align: center; font-size: 12px; color: #555; margin-bottom: 16px; }
+.quest-list { display: flex; flex-direction: column; gap: 12px; max-width: 480px; margin: 0 auto; }
+.quest-item { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 14px; background: var(--card-bg); border: 2px solid var(--border); transition: all 0.3s ease; }
+.quest-item.claimable { border-color: var(--gold); box-shadow: 0 0 20px rgba(245,197,24,0.2); animation: questGlow 2s ease-in-out infinite; }
+@keyframes questGlow { 0%,100%{box-shadow:0 0 12px rgba(245,197,24,0.15)} 50%{box-shadow:0 0 28px rgba(245,197,24,0.4)} }
+.quest-item.claimed { opacity: 0.4; }
+.quest-icon { font-size: 40px; flex-shrink: 0; width: 52px; text-align: center; }
+.quest-info { flex: 1; min-width: 0; }
+.quest-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.quest-desc { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
+.quest-progress-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+.quest-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+.quest-item.claimable .quest-progress-fill { background: var(--gold); }
+.quest-progress-text { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.quest-claim-btn { padding: 10px 20px; border-radius: 12px; border: none; background: var(--gold); color: #000; font-family: Chewy, cursive; font-size: 15px; cursor: pointer; flex-shrink: 0; display: none; }
+.quest-item.claimable .quest-claim-btn { display: inline-block; }
+.quest-claim-btn:hover { opacity: 0.85; transform: scale(1.05); }
+.quest-claimed-badge { padding: 8px 16px; border-radius: 8px; background: rgba(63,185,80,0.1); color: var(--green); font-size: 14px; flex-shrink: 0; display: none; }
+.quest-item.claimed .quest-claimed-badge { display: inline-block; }
+.shop-section { margin-top: 32px; }
+.shop-title { text-align: center; margin-bottom: 16px; font-size: 22px; color: var(--gold); font-weight: 800; }
+.shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 480px; margin: 0 auto; }
+.shop-item { padding: 14px; border-radius: 12px; background: var(--card-bg); border: 2px solid var(--border); text-align: center; cursor: pointer; transition: all 0.2s; }
+.shop-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+.shop-item.owned { border-color: var(--green); opacity: 0.6; }
+.shop-icon { font-size: 36px; display: block; margin-bottom: 6px; }
+.shop-name { font-size: 15px; margin-bottom: 4px; }
+.shop-cost { font-size: 14px; color: var(--gold); }
+.badge-case { margin-top: 20px; padding: 16px; border-radius: 14px; background: var(--card-bg); border: 2px solid var(--border); text-align: center; }
+.badge-case h3 { font-size: 18px; color: var(--gold); margin-bottom: 10px; }
+.badge-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.badge-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); min-width: 70px; }
+.badge-item .badge-em { font-size: 36px; }
+.badge-item .badge-nm { font-size: 10px; color: var(--text-dim); }
+.badge-empty { font-size: 13px; color: #555; padding: 8px; }
+.badge-unlock-msg { font-size: 14px; color: var(--green); margin-top: 8px; display: none; animation: badgePop 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+.badge-unlock-msg.show { display: block; }
+@keyframes badgePop { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #fff; padding: 10px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; z-index: 100; animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards; pointer-events: none; }
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-20px)} }
+@keyframes toastOut { to{opacity:0;transform:translateX(-50%) translateY(-10px)} }
+@media (max-width: 500px) { .shop-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  <div class="header">
+    <h1>📜 Daily Quests</h1>
+    <p>Play minigames to earn progress — resets at midnight!</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="coinsDisplay">🪙 0</div><div class="stat-lbl">Coins</div></div>
+    <div class="stat"><div class="stat-val" id="questsDone">0</div><div class="stat-lbl">Today</div></div>
+    <div class="stat"><div class="stat-val" id="shopCount">0/5</div><div class="stat-lbl">Rewards</div></div>
+  </div>
+  <div class="daily-status" id="dailyStatus"></div>
+  <div class="quest-list" id="questList"></div>
+  <div class="badge-case">
+    <h3>🏆 Collection</h3>
+    <div class="badge-row" id="badgeRow"></div>
+    <div class="badge-unlock-msg" id="badgeUnlockMsg"></div>
+  </div>
+  <div class="shop-section">
+    <div class="shop-title">🛒 Reward Shop</div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+  <div style="text-align:center;margin-top:12px;">
+    <button onclick="unequipAll()" id="unequipBtn" style="padding:8px 18px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:Chewy,cursive;font-size:13px;cursor:pointer;display:none;">🔓 Unequip Theme</button>
+    <span style="display:none;" id="noThemeLabel">No theme equipped — buy one above!</span>
+    <br><button onclick="localStorage.removeItem('qd2');location.reload()" style="margin-top:8px;padding:6px 14px;border-radius:8px;border:1px solid #666;background:transparent;color:#888;font-family:Chewy,cursive;font-size:11px;cursor:pointer;">🔄 Refresh Quests</button>
+  </div>
+</div>
+
+<script>
+var QUESTS = [
+  { icon: "🧠", title: "Answer 15 trivia questions", desc: "Play Animal Trivia", target: 15, reward: 25, track: "triviaAnswered" },
+  { icon: "🃏", title: "Match 8 pairs in memory", desc: "Play Animal Memory on any difficulty", target: 8, reward: 20, track: "memoryMatched" },
+  { icon: "✏️", title: "Solve 5 hangman words", desc: "Play Animal Hangman", target: 5, reward: 15, track: "hangmanSolved" },
+  { icon: "🎯", title: "Catch 50 falling animals", desc: "Play Animal Catch", target: 50, reward: 25, track: "catchCaught" },
+  { icon: "🔍", title: "Search 8 different animals", desc: "Use the homepage animal search", target: 8, reward: 20, track: "searchesDone" },
+  { icon: "⭐", title: "Earn 2,000 total currency", desc: "Across any clicker game", target: 2000, reward: 35, track: "totalEarned" },
+  { icon: "👑", title: "Buy 5 upgrades in any clicker", desc: "Purchase upgrades in clicker games", target: 5, reward: 25, track: "upgradesBought" },
+  { icon: "🔤", title: "Solve 10 scramble words", desc: "Play Animal Scramble", target: 10, reward: 20, track: "scrambleSolved" },
+  { icon: "🐱", title: "Click 100 times in clickers", desc: "Click in any clicker game", target: 100, reward: 20, track: "clicksDone" },
+  { icon: "🎵", title: "Play 5 songs", desc: "Use the music player", target: 5, reward: 15, track: "songsPlayed" },
+  { icon: "🎮", title: "Open 10 different games", desc: "Visit any game page", target: 10, reward: 30, track: "gamesOpened" }
+];
+
+var SHOP = [
+  { id: "theme_gold", icon: "✨", name: "Gold Theme", cost: 50, desc: "Shiny gold for the whole site!", isTheme: true, css: "body{--bg:#1a1400!important;--card-bg:#2a2000!important;--border:#5a4a10!important;--accent:#f5c518!important;--text:#ffe8a0!important;--text-dim:#b8a060!important}body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(245,197,24,0.08),transparent 60%);pointer-events:none;z-index:-1}" },
+  { id: "theme_neon", icon: "💜", name: "Neon Theme", cost: 75, desc: "Vibrant neon purple glow!", isTheme: true, css: "body{--bg:#0a0014!important;--card-bg:#1a0030!important;--border:#5a30a0!important;--accent:#c084fc!important;--text:#e8d0ff!important;--text-dim:#a080c0!important}body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(192,132,252,0.06),transparent 60%);pointer-events:none;z-index:-1}" },
+  { id: "theme_ocean", icon: "🌊", name: "Ocean Theme", cost: 60, desc: "Cool deep blue ocean vibes!", isTheme: true, css: "body{--bg:#001020!important;--card-bg:#0a1a30!important;--border:#1a4060!important;--accent:#4dc9f6!important;--text:#c0e8ff!important;--text-dim:#6090b0!important}body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(77,201,246,0.06),transparent 60%);pointer-events:none;z-index:-1}" },
+  { id: "theme_nature", icon: "🌿", name: "Forest Theme", cost: 60, desc: "Calm green forest feel!", isTheme: true, css: "body{--bg:#001a08!important;--card-bg:#0a2410!important;--border:#1a4a20!important;--accent:#4ade80!important;--text:#c0f0c8!important;--text-dim:#60a060!important}body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(74,222,128,0.06),transparent 60%);pointer-events:none;z-index:-1}" },
+  { id: "badge_master", icon: "👑", name: "Quest Master", cost: 100, desc: "The ultimate champion!", isTheme: false }
+];
+
+var perm = { coins: 0, done: 0, bought: [], theme: "" };
+var daily = { quests: [], claimed: 0, date: "" };
+
+try { var ps = JSON.parse(localStorage.getItem("qp2")); if(ps){perm=ps;} } catch(e){}
+var today = new Date().toDateString();
+try { var ds = JSON.parse(localStorage.getItem("qd2")); if(ds&&ds.date===today) daily=ds; } catch(e){}
+
+if(daily.date!==today || daily.quests.length===0){
+  daily.date=today; daily.claimed=0;
+  // Always include at least 2 well-tracking quests
+  var goodTrackers = QUESTS.filter(function(q){ return q.track==="triviaAnswered"||q.track==="clicksDone"||q.track==="scrambleSolved"||q.track==="hangmanSolved"||q.track==="memoryMatched"; });
+  var rest = QUESTS.filter(function(q){ return goodTrackers.indexOf(q)<0; });
+  var shGood = goodTrackers.sort(function(){return Math.random()-0.5});
+  var shRest = rest.sort(function(){return Math.random()-0.5});
+  var picks = shGood.slice(0,2).concat(shRest.slice(0,2));
+  picks = picks.sort(function(){return Math.random()-0.5}); // shuffle order
+  daily.quests = picks.map(function(q){ return {icon:q.icon,title:q.title,desc:q.desc,target:q.target,reward:q.reward,track:q.track,progress:0,claimed:false}; });
+}
+saveAll();
+
+function saveAll(){ localStorage.setItem("qp2",JSON.stringify(perm)); localStorage.setItem("qd2",JSON.stringify(daily)); }
+
+(function checkProgress(){
+  try {
+    var inc = JSON.parse(localStorage.getItem("questIncoming")||"{}");
+    var any = false;
+    daily.quests.forEach(function(q){
+      if(q.claimed) return;
+      var key = q.track;
+      if(inc[key] && inc[key] > 0){ q.progress = Math.min(q.progress + inc[key], q.target); any = true; }
+    });
+    var totalEarned = 0;
+    ["fishEarned","bonesEarned","seedsEarned","treatsEarned","berriesEarned","bambooEarned"].forEach(function(k){ if(inc[k]) totalEarned+=inc[k]; });
+    daily.quests.forEach(function(q){
+      if(q.claimed) return;
+      if(q.track==="totalEarned" && totalEarned>0){ q.progress = Math.min(q.progress + totalEarned, q.target); any = true; }
+    });
+    if(any) saveAll();
+    localStorage.removeItem("questIncoming");
+  } catch(e){}
+})();
+
+try { var sc=localStorage.getItem("activeThemeCSS"); if(sc){ var ts=document.createElement("style"); ts.textContent=sc; document.head.appendChild(ts); activeStyleEl=ts; } } catch(e){}
+var activeStyleEl=null;
+
+function applyTheme(id,css){ if(activeStyleEl)activeStyleEl.remove(); activeStyleEl=document.createElement("style"); activeStyleEl.textContent=css; document.head.appendChild(activeStyleEl); localStorage.setItem("activeTheme",id); localStorage.setItem("activeThemeCSS",css); themeSparkles(id); }
+
+// ── Theme sparkle effects ──
+var themeDropInterval = null;
+
+function themeSparkles(themeId) {
+  var emojis = { theme_gold: '✨', theme_neon: '💜', theme_ocean: '🐟', theme_nature: '🌿' };
+  var emoji = emojis[themeId] || '✨';
+
+  // 1. Initial burst (30 particles explode from center)
+  var container = document.createElement('div');
+  container.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:999;';
+  document.body.appendChild(container);
+  for (var i = 0; i < 30; i++) {
+    var p = document.createElement('span');
+    p.textContent = emoji;
+    p.style.cssText = 'position:fixed;pointer-events:none;font-size:' + (16 + Math.random() * 30) + 'px;animation:themeBurst ' + (0.6 + Math.random() * 1) + 's ease-out forwards;left:' + (30 + Math.random() * 40) + 'vw;top:' + (30 + Math.random() * 40) + 'vh;';
+    container.appendChild(p);
+    setTimeout(function() { p.remove(); }, 2000);
+  }
+  setTimeout(function() { container.remove(); }, 2500);
+
+  // 2. Continuous falling effect for 5 seconds
+  clearInterval(themeDropInterval);
+  var dropContainer = document.createElement('div');
+  dropContainer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:998;';
+  document.body.appendChild(dropContainer);
+
+  function spawnDrop() {
+    var d = document.createElement('span');
+    d.textContent = emoji;
+    var size = 14 + Math.random() * 24;
+    d.style.cssText = 'position:fixed;pointer-events:none;font-size:' + size + 'px;animation:themeDrop ' + (1.5 + Math.random() * 2) + 's linear forwards;left:' + Math.random() * 100 + 'vw;top:-30px;opacity:' + (0.5 + Math.random() * 0.5) + ';';
+    dropContainer.appendChild(d);
+    setTimeout(function() { d.remove(); }, 4000);
+  }
+
+  // Spawn drops every 100ms for 5 seconds
+  var dropsSpawned = 0;
+  themeDropInterval = setInterval(function() {
+    spawnDrop();
+    dropsSpawned++;
+    if (dropsSpawned >= 50) { clearInterval(themeDropInterval); }
+  }, 100);
+
+  setTimeout(function() {
+    clearInterval(themeDropInterval);
+    setTimeout(function() { dropContainer.remove(); }, 4000);
+  }, 5000);
+
+  // Keyframes
+  if (!document.getElementById('themeBurstStyle')) {
+    var s = document.createElement('style');
+    s.id = 'themeBurstStyle';
+    s.textContent = '@keyframes themeBurst{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}50%{opacity:0.9;transform:translate(0,0) scale(2)}100%{opacity:0;transform:translate(0,0) scale(0.2) rotate(180deg)}}@keyframes themeDrop{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(360deg);opacity:0}}';
+    document.head.appendChild(s);
+  }
+}
+
+function claimQuest(i){
+  var q = daily.quests[i]; if(!q||q.claimed||q.progress<q.target) return;
+  q.claimed=true; perm.coins+=q.reward; perm.done++; daily.claimed++; saveAll();
+  showToast("🎁 +"+q.reward+" coins!"); renderAll();
+}
+
+function buyShop(i){
+  var item=SHOP[i]; if(perm.bought.indexOf(item.id)>=0) return;
+  if(perm.coins<item.cost){showToast("Need more coins! 😿");return;}
+  perm.coins-=item.cost; perm.bought.push(item.id);
+  if(item.isTheme){applyTheme(item.id,item.css);perm.theme=item.id;}
+  saveAll(); renderAll();
+  var msg=document.getElementById("badgeUnlockMsg");
+  msg.textContent="🎉 Unlocked: "+item.icon+" "+item.name+"!";
+  msg.classList.add("show"); setTimeout(function(){msg.classList.remove("show");},3000);
+  showToast("✅ "+item.name+" unlocked!");
+}
+
+function switchTheme(i){
+  var item=SHOP[i]; if(!item.isTheme) return;
+  // If already active, unequip
+  if(perm.theme===item.id){ unequipAll(); return; }
+  applyTheme(item.id,item.css);perm.theme=item.id;saveAll();renderAll();
+}
+
+var DEFAULT_THEME_CSS = "body{--bg:#0d1117!important;--card-bg:#161b22!important;--border:#30363d!important;--accent:#a08060!important;--text:#e6edf3!important;--text-dim:#8b949e!important}body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(160,128,96,0.04),transparent 60%);pointer-events:none;z-index:-1}";
+
+function unequipAll(){
+  if(activeStyleEl) activeStyleEl.remove(); activeStyleEl=null;
+  activeStyleEl=document.createElement("style");
+  activeStyleEl.textContent=DEFAULT_THEME_CSS;
+  document.head.appendChild(activeStyleEl);
+  localStorage.setItem("activeTheme","default");
+  localStorage.setItem("activeThemeCSS",DEFAULT_THEME_CSS);
+  perm.theme="default"; saveAll(); renderAll();
+  showToast("🎨 Back to default theme!");
+}
+function renderAll(){
+  var hasBoughtTheme = perm.theme && perm.theme !== "default" && perm.theme !== "";
+  var ownsThemes = perm.bought.some(function(id){ return id.indexOf("theme_")===0; });
+  var uBtn = document.getElementById("unequipBtn");
+  var nl = document.getElementById("noThemeLabel");
+  if(uBtn) uBtn.style.display = hasBoughtTheme ? "inline-block" : "none";
+  if(nl) nl.style.display = (!hasBoughtTheme && ownsThemes) ? "inline" : "none";
+  document.getElementById("coinsDisplay").textContent="🪙 "+perm.coins;
+  document.getElementById("questsDone").textContent=daily.claimed;
+  document.getElementById("shopCount").textContent=perm.bought.length+"/"+SHOP.length;
+  document.getElementById("dailyStatus").textContent="📅 "+daily.date+" — play minigames to progress! Resets at midnight.";
+
+  var h="";
+  for(var i=0;i<daily.quests.length;i++){var q=daily.quests[i];var pct=Math.min(100,Math.floor((q.progress/q.target)*100));var done=q.progress>=q.target;var cls="";if(q.claimed)cls=" claimed";else if(done)cls=" claimable";
+    h+='<div class="quest-item'+cls+'"><span class="quest-icon">'+q.icon+'</span><div class="quest-info"><div class="quest-title">'+q.title+'</div><div class="quest-desc">'+q.desc+'</div><div class="quest-progress-bar"><div class="quest-progress-fill" style="width:'+pct+'%"></div></div><div class="quest-progress-text">'+Math.min(q.progress,q.target)+' / '+q.target+(done?' ✅ Ready!':'')+'</div></div><button class="quest-claim-btn" onclick="claimQuest('+i+')">Claim +'+q.reward+' 🪙</button><span class="quest-claimed-badge">✅ Done</span></div>';
+  }
+  document.getElementById("questList").innerHTML=h;
+
+  var s="";
+  for(var j=0;j<SHOP.length;j++){var item=SHOP[j];var owned=perm.bought.indexOf(item.id)>=0;var isActive=perm.theme===item.id;var isDefault=perm.theme==="default"||perm.theme==="";var clk="";if(!owned)clk="buyShop("+j+")";else if(item.isTheme)clk="switchTheme("+j+")";var ct=isActive?"✨ Equipped — tap to unequip":(owned?(item.isTheme?"✅ Owned — tap to equip":"✅ Owned"):"🪙 "+item.cost);
+    s+='<div class="shop-item'+(owned?" owned":"")+'" onclick="'+clk+'" style="'+(isActive?"border-color:var(--gold)!important;box-shadow:0 0 16px rgba(245,197,24,0.3);":"")+'"><span class="shop-icon">'+item.icon+'</span><div class="shop-name">'+item.name+'</div><div class="shop-cost">'+ct+'</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px;">'+item.desc+'</div></div>';
+  }
+  document.getElementById("shopGrid").innerHTML=s;
+
+  var br=document.getElementById("badgeRow");
+  if(perm.bought.length===0){br.innerHTML='<span class="badge-empty">Buy rewards to fill your collection!</span>';}
+  else{var bh="";for(var k=0;k<SHOP.length;k++){var bi=SHOP[k];var bo=perm.bought.indexOf(bi.id)>=0;bh+='<div class="badge-item" style="'+(bo?"border-color:var(--gold);box-shadow:0 0 10px rgba(245,197,24,0.2);":"opacity:0.3;")+'"><span class="badge-em">'+(bo?bi.icon:"🔒")+'</span><span class="badge-nm">'+(bo?bi.name:"Locked")+'</span></div>';}br.innerHTML=bh;}
+}
+
+function showToast(msg){var e=document.querySelector(".toast");if(e)e.remove();var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2500);}
+renderAll();
+</script>
+<script>
+try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}
+</script>
+<script>
+(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="✕ Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();
+</script>
+<script>
+</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

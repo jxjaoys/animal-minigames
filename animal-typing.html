@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⌨️ Animal Typing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0d1117;--card-bg:#161b22;--border:#30363d;--text:#e6edf3;--text-dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--gold:#f5c518;--red:#f85149 }
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Chewy,cursive;min-height:100vh;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;overflow:hidden}
+.page{max-width:520px;width:100%;padding:32px 24px;text-align:center}
+.back-btn{display:inline-block;padding:10px 20px;background:rgba(255,255,255,.05);border:1px solid #333;border-radius:10px;color:var(--text-dim);text-decoration:none;font-size:15px;transition:all .2s;margin-bottom:16px}
+.back-btn:hover{background:rgba(255,255,255,.1);border-color:#666;color:var(--text)}
+.header h1{font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--green),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.header p{font-size:14px;color:var(--text-dim)}
+.stats-row{display:flex;justify-content:center;gap:32px;margin:10px 0}
+.stat{text-align:center}
+.stat-val{font-size:26px;font-weight:800;color:var(--gold)}
+.stat-lbl{font-size:11px;color:var(--text-dim);text-transform:uppercase}
+.game-area{position:relative;width:100%;height:320px;background:var(--card-bg);border:2px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:10px}
+.typing-animal{position:absolute;font-size:32px;white-space:nowrap;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px}
+.typing-animal .ta-emoji{font-size:40px}
+.typing-animal .ta-word{font-size:22px;color:var(--text);letter-spacing:2px}
+.typing-animal .ta-hint{font-size:12px;color:var(--text-dim)}
+.type-input{width:100%;padding:14px 18px;border-radius:14px;border:2px solid var(--border);background:var(--card-bg);color:var(--text);font-family:Chewy,cursive;font-size:20px;text-align:center;outline:none;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.type-input:focus{border-color:var(--accent)}
+.start-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:20;border-radius:18px}
+.start-btn{padding:16px 40px;border-radius:16px;border:none;background:var(--green);color:#fff;font-family:Chewy,cursive;font-size:22px;cursor:pointer}
+.start-btn:hover{transform:scale(1.05)}
+.game-over-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.75);z-index:20;border-radius:18px;gap:12px}
+.game-over-overlay h2{font-size:28px;color:var(--red)}
+.shop-label{font-size:13px;color:var(--gold);margin-bottom:4px}
+.shop-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.shop-item2{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:10px;background:var(--card-bg);border:2px solid var(--border);cursor:pointer;transition:all .2s;min-width:55px}
+.shop-item2:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 4px 12px rgba(245,197,24,.12)}
+.shop-item2.owned{border-color:var(--green);background:rgba(63,185,80,.05)}
+.shop-item2.too-expensive{opacity:.35;cursor:not-allowed}
+.shop-item2.too-expensive:hover{border-color:var(--border);transform:none;box-shadow:none}
+.si-icon{font-size:22px}
+.si-name{font-size:9px;color:var(--text-dim)}
+.si-cost{font-size:11px;color:var(--gold);font-weight:700}
+.shop-item2.owned .si-cost{color:var(--green)}
+.collection-row{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:4px;min-height:20px}
+.coll-item{font-size:18px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.03);cursor:pointer;transition:all .2s}
+.coll-item.equipped{border:2px solid var(--gold);box-shadow:0 0 10px rgba(245,197,24,.4);animation:eqPulse 1.5s ease-in-out infinite}
+@keyframes eqPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes driftDown{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(100vh) rotate(360deg)}}
+.toast2{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;padding:8px 20px;border-radius:8px;font-weight:600;font-size:13px;z-index:9999;animation:toastIn2 .3s ease,toastOut2 .3s ease 2s forwards;pointer-events:none;font-family:Chewy,cursive}
+@keyframes toastIn2{from{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+@keyframes toastOut2{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+@media(max-width:450px){.game-area{height:280px}.typing-animal{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="page">
+<a href="index.html" class="back-btn">⬅ Back to Home</a>
+<div class="header"><h1>⌨️ Animal Typing</h1><p>Type the animal name before it escapes!</p></div>
+<div class="stats-row">
+<div class="stat"><div class="stat-val" id="score">0</div><div class="stat-lbl">Score</div></div>
+<div class="stat"><div class="stat-val" id="lives">❤️❤️❤️</div><div class="stat-lbl">Lives</div></div>
+<div class="stat"><div class="stat-val" id="best">-</div><div class="stat-lbl">Best</div></div>
+</div>
+<div class="shop-label">🛒 Spend score:</div>
+<div class="collection-row" id="collectionRow"><span class="coll-empty">Buy badges below!</span></div>
+<div class="shop-row"><div class="shop-item2" onclick="buyBadge(30,'cat')"><span class="si-icon">🐱</span><span class="si-name">Cat</span><span class="si-cost">30</span></div><div class="shop-item2" onclick="buyBadge(50,'dog')"><span class="si-icon">🐶</span><span class="si-name">Dog</span><span class="si-cost">50</span></div><div class="shop-item2" onclick="buyBadge(60,'fox')"><span class="si-icon">🦊</span><span class="si-name">Fox</span><span class="si-cost">60</span></div><div class="shop-item2" onclick="buyBadge(80,'panda')"><span class="si-icon">🐼</span><span class="si-name">Panda</span><span class="si-cost">80</span></div><div class="shop-item2" onclick="buyBadge(100,'tiger')"><span class="si-icon">🐯</span><span class="si-name">Tiger</span><span class="si-cost">100</span></div><div class="shop-item2" onclick="buyBadge(200,'champion')"><span class="si-icon">👑</span><span class="si-name">Champ</span><span class="si-cost">200</span></div></div>
+<div class="game-area" id="gameArea"></div>
+<input type="text" class="type-input" id="typeInput" placeholder="Type the animal name..." autocomplete="off" autofocus>
+</div>
+<script>
+var ANIMALS=[{word:"CAT",emoji:"🐱",hint:"Purrs and meows"},{word:"DOG",emoji:"🐶",hint:"Man's best friend"},{word:"FISH",emoji:"🐟",hint:"Swims in water"},{word:"FROG",emoji:"🐸",hint:"Jumps and croaks"},{word:"BEAR",emoji:"🐻",hint:"Big and hibernates"},{word:"LION",emoji:"🦁",hint:"King of the jungle"},{word:"WOLF",emoji:"🐺",hint:"Howls at the moon"},{word:"DEER",emoji:"🦌",hint:"Has antlers"},{word:"OWL",emoji:"🦉",hint:"Hoots at night"},{word:"FOX",emoji:"🦊",hint:"Cunning and orange"},{word:"SHARK",emoji:"🦈",hint:"Ocean predator"},{word:"WHALE",emoji:"🐋",hint:"Largest ocean animal"},{word:"EAGLE",emoji:"🦅",hint:"Soars in the sky"},{word:"PANDA",emoji:"🐼",hint:"Loves bamboo"},{word:"TIGER",emoji:"🐯",hint:"Striped big cat"},{word:"ZEBRA",emoji:"🦓",hint:"Has black and white stripes"},{word:"SNAKE",emoji:"🐍",hint:"Slithers on the ground"},{word:"MOUSE",emoji:"🐭",hint:"Tiny and squeaks"},{word:"RABBIT",emoji:"🐰",hint:"Hops and has long ears"},{word:"TURTLE",emoji:"🐢",hint:"Carries a shell"},{word:"MONKEY",emoji:"🐵",hint:"Swinging in trees"},{word:"CHICKEN",emoji:"🐔",hint:"Lays eggs on the farm"},{word:"PENGUIN",emoji:"🐧",hint:"Waddles on ice"},{word:"DOLPHIN",emoji:"🐬",hint:"Jumps in the ocean"},{word:"GORILLA",emoji:"🦍",hint:"Largest primate"},{word:"PARROT",emoji:"🦜",hint:"Colorful talker"},{word:"OCTOPUS",emoji:"🐙",hint:"Eight arms"},{word:"GIRAFFE",emoji:"🦒",hint:"Longest neck"},{word:"LEOPARD",emoji:"🐆",hint:"Spotted big cat"},{word:"HAMSTER",emoji:"🐹",hint:"Runs on a wheel"},{word:"RHINO",emoji:"🦏",hint:"Has a horn, endangered"},{word:"ORCA",emoji:"🐋",hint:"Black and white ocean hunter"},{word:"ELEPHANT",emoji:"🐘",hint:"Endangered giant"},{word:"CHEETAH",emoji:"🐆",hint:"Vulnerable speedster"},{word:"BISON",emoji:"🦬",hint:"Nearly went extinct"},{word:"CONDOR",emoji:"🦅",hint:"Endangered giant bird"}];
+var score=0,lives=3,gameActive=false,bestScore=0,falling=[],fallSpeed=0.5,animFrame=null;
+var collection=[],equipped='';
+try{bestScore=parseInt(localStorage.getItem('typingBest'))||0;}catch(e){}
+try{collection=JSON.parse(localStorage.getItem('typingColl')||'[]');}catch(e){}
+try{equipped=localStorage.getItem('typingEq')||'';}catch(e){}
+document.getElementById('best').textContent=bestScore>0?bestScore:'-';
+var gameArea=document.getElementById('gameArea'),typeInput=document.getElementById('typeInput');
+renderShopColl();
+if(equipped)startEffect(equipped);
+
+function startGame(){
+document.querySelector('.start-overlay')?.remove();document.querySelector('.game-over-overlay')?.remove();
+score=0;lives=3;fallSpeed=0.5;falling=[];
+document.getElementById('score').textContent='0';document.getElementById('lives').textContent='❤️❤️❤️';
+gameActive=true;typeInput.value='';typeInput.focus();
+spawnAnimal();gameLoop();
+}
+function spawnAnimal(){
+if(!gameActive)return;
+var pick=ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
+var el=document.createElement('div');el.className='typing-animal';
+el.innerHTML='<span class="ta-emoji">'+pick.emoji+'</span><span class="ta-word">'+pick.word+'</span><span class="ta-hint">'+pick.hint+'</span>';
+el.style.left=(30+Math.random()*(gameArea.clientWidth-200))+'px';el.style.top='-80px';gameArea.appendChild(el);
+falling.push({el:el,word:pick.word,emoji:pick.emoji,y:-80,x:parseFloat(el.style.left),speed:fallSpeed+Math.random()*0.3});
+setTimeout(function(){spawnAnimal();},1500+Math.random()*1500);
+fallSpeed+=0.02;
+}
+function gameLoop(){
+if(!gameActive)return;
+for(var i=falling.length-1;i>=0;i--){
+var f=falling[i];f.y+=f.speed;f.el.style.top=f.y+'px';
+if(f.y>gameArea.clientHeight-60){lives--;f.el.remove();falling.splice(i,1);document.getElementById('lives').textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-Math.max(0,lives)));if(lives<=0)gameOver();}
+}
+animFrame=requestAnimationFrame(gameLoop);
+}
+function gameOver(){
+gameActive=false;cancelAnimationFrame(animFrame);
+falling.forEach(function(f){f.el.remove();});falling=[];
+if(score>bestScore){bestScore=score;localStorage.setItem('typingBest',bestScore);document.getElementById('best').textContent=bestScore;}
+var overlay=document.createElement('div');overlay.className='game-over-overlay';
+overlay.innerHTML='<h2>💔 Game Over!</h2><p>You scored <strong>'+score+'</strong> points!</p><button class="start-btn" onclick="startGame()">🔄 Play Again</button>';
+gameArea.appendChild(overlay);
+}
+function spawnParticles(x,y){
+for(var i=0;i<8;i++){var p=document.createElement('span');p.className='spark-particle';p.textContent=['✨','⭐','💫','🌟'][Math.floor(Math.random()*4)];p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--cx',(Math.random()*50-25)+'px');p.style.setProperty('--cy',(Math.random()*-40-10)+'px');gameArea.appendChild(p);p.addEventListener('animationend',function(){p.remove();});}
+}
+typeInput.addEventListener('input',function(){
+if(!gameActive)return;
+var typed=typeInput.value.toUpperCase().trim();
+for(var i=0;i<falling.length;i++){if(typed===falling[i].word){score+=Math.max(1,Math.floor(falling[i].word.length/2));document.getElementById('score').textContent=score;renderShopColl();spawnParticles(falling[i].x+30,falling[i].y);falling[i].el.remove();falling.splice(i,1);typeInput.value='';return;}}
+});
+
+function buyBadge(cost,type){
+if(collection.indexOf(type)>=0){toggleEquip(type);return;}
+if(score<cost){showToast2('Need '+cost+' score!');return;}
+score-=cost;collection.push(type);localStorage.setItem('typingColl',JSON.stringify(collection));document.getElementById('score').textContent=score;
+equipped=type;localStorage.setItem('typingEq',equipped);startEffect(equipped);renderShopColl();showToast2('✅ Badge equipped!');
+}
+var effectDiv=null;
+function toggleEquip(type){
+if(equipped===type){equipped='';localStorage.setItem('typingEq','');stopEffect();}
+else{equipped=type;localStorage.setItem('typingEq',equipped);startEffect(equipped);}
+renderShopColl();showToast2(equipped?'✨ Equipped!':'Effect off');
+}
+function startEffect(type){
+stopEffect();effectDiv=document.createElement('div');effectDiv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:300;';document.body.appendChild(effectDiv);
+var emojis={cat:'🐾',dog:'🦴',fox:'🔥',panda:'🎋',tiger:'⚡',champion:'✨'},emoji=emojis[type]||'✨';
+(function spawn(){if(!effectDiv||!document.body.contains(effectDiv))return;var p=document.createElement('span');p.textContent=emoji;p.style.cssText='position:fixed;pointer-events:none;z-index:301;animation:driftDown '+(2+Math.random()*3)+'s linear forwards;left:'+Math.random()*100+'vw;top:-20px;font-size:'+(14+Math.random()*18)+'px;';effectDiv.appendChild(p);setTimeout(function(){p.remove();},4000);setTimeout(spawn,500+Math.random()*1000);})();
+}
+function stopEffect(){if(effectDiv){effectDiv.remove();effectDiv=null;}}
+function renderShopColl(){
+var row=document.getElementById('collectionRow');
+if(collection.length===0)row.innerHTML='<span class="coll-empty">Buy badges below!</span>';
+else{var map={cat:'🐱',dog:'🐶',fox:'🦊',panda:'🐼',tiger:'🐯',champion:'👑'};row.innerHTML=collection.map(function(t){var isEq=equipped===t;return'<span class="coll-item'+(isEq?' equipped':'')+'" onclick="buyBadge(0,\''+t+'\')" title="'+(isEq?'Equipped':'Click to equip')+'">'+(map[t]||'⭐')+'</span>';}).join('');}
+document.querySelectorAll('.shop-item2').forEach(function(item){var costText=item.querySelector('.si-cost').textContent;var cost=parseInt(costText);item.classList.remove('owned','too-expensive');var onclick=item.getAttribute('onclick')||'';for(var i=0;i<collection.length;i++){if(onclick.indexOf(collection[i])>=0)item.classList.add('owned');}if(!item.classList.contains('owned')&&score<cost)item.classList.add('too-expensive');});
+}
+function showToast2(msg){var e=document.querySelector('.toast2');if(e)e.remove();var t=document.createElement('div');t.className='toast2';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2500);}
+
+var startOverlay=document.createElement('div');startOverlay.className='start-overlay';startOverlay.innerHTML='<button class="start-btn" onclick="startGame()">▶ Start Typing!</button>';gameArea.appendChild(startOverlay);
+</script>
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="✕ Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

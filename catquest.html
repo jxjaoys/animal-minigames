@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 CatQuest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card-bg:#161b22;--border:#30363d;--text:#e6edf3;--text-dim:#8b949e;--accent:#58a6ff;--green:#3fb950;--gold:#f5c518;--red:#f85149}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Chewy',cursive;min-height:100vh;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+.page{max-width:520px;width:100%;padding:32px 24px;text-align:center}
+.back-btn{display:inline-block;padding:10px 20px;background:rgba(255,255,255,.05);border:1px solid #333;border-radius:10px;color:var(--text-dim);text-decoration:none;font-size:15px;transition:all .2s;margin-bottom:28px}
+.back-btn:hover{background:rgba(255,255,255,.1);border-color:#666;color:var(--text)}
+.header h1{font-size:42px;font-weight:800;background:linear-gradient(135deg,#e94560,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.header p{font-size:15px;color:var(--text-dim);margin-bottom:32px;line-height:1.5}
+
+.version-cards{display:flex;flex-direction:column;gap:16px;max-width:400px;margin:0 auto}
+.version-card{display:block;padding:28px 24px;border-radius:18px;border:2px solid var(--border);background:var(--card-bg);text-decoration:none;color:var(--text);transition:all .3s ease;text-align:center}
+.version-card:hover{transform:translateY(-4px)}
+.version-card.new:hover{border-color:#e94560;box-shadow:0 12px 40px rgba(233,69,96,.2)}
+.version-card.classic:hover{border-color:var(--gold);box-shadow:0 12px 40px rgba(245,197,24,.15)}
+.vc-icon{font-size:52px;display:block;margin-bottom:10px}
+.version-card.new .vc-title{font-size:24px;font-weight:800;color:#e94560;margin-bottom:6px}
+.version-card.classic .vc-title{font-size:24px;font-weight:800;color:var(--gold);margin-bottom:6px}
+.vc-desc{font-size:13px;color:var(--text-dim);line-height:1.4}
+.vc-tag{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.tag-new{background:rgba(233,69,96,.15);color:#e94560}
+.tag-classic{background:rgba(245,197,24,.1);color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  <div class="header">
+    <h1>🐱 CatQuest</h1>
+    <p>Choose your adventure!</p>
+  </div>
+  <div class="version-cards">
+    <a href="catquest-renewed.html" class="version-card new">
+      <span class="vc-icon">🗺️</span>
+      <div class="vc-title">CatQuest Renewed</div>
+      <div class="vc-desc">Walk a giant 20x20 map with arrow keys! Explore castles, dungeons, fight enemies with dice rolls, collect gems and fish.</div>
+      <span class="vc-tag tag-new">🗺️ Map + Dice RPG</span>
+    </a>
+    <a href="catquest-classic.html" class="version-card classic">
+      <span class="vc-icon">📜</span>
+      <div class="vc-title">CatQuest Classic</div>
+      <div class="vc-desc">The original text adventure! Choose your path through a branching story with multiple endings and a full narrative.</div>
+      <span class="vc-tag tag-classic">📖 Choose-Your-Own-Story</span>
+    </a>
+  </div>
+</div>
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();</script>
+</body>
+</html>

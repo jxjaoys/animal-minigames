@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖱️ Cool Clickers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0d1117; --card-bg: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e; --accent: #58a6ff; --orange: #d2991d; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Chewy', cursive; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.page { max-width: 780px; width: 100%; padding: 32px 24px; }
+.back-btn { display: inline-block; padding: 10px 20px; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; color: var(--text-dim); text-decoration: none; font-size: 15px; transition: all 0.2s; margin-bottom: 32px; }
+.back-btn:hover { background: rgba(255,255,255,0.1); border-color: #666; color: var(--text); }
+.header { text-align: center; margin-bottom: 36px; }
+.header h1 { font-size: 38px; font-weight: 800; background: linear-gradient(135deg, var(--accent), #79c0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.header p { font-size: 15px; color: var(--text-dim); margin-top: 6px; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.game-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.25s ease; text-decoration: none; color: inherit; display: block; }
+.game-card:hover { transform: translateY(-4px); }
+.game-card.cat:hover { border-color: #e94560; box-shadow: 0 12px 40px rgba(233,69,96,0.2); }
+.game-card.dog:hover { border-color: var(--orange); box-shadow: 0 12px 40px rgba(210,153,29,0.2); }
+.game-card.bird:hover { border-color: var(--accent); box-shadow: 0 12px 40px rgba(88,166,255,0.2); }
+.game-card.hamster:hover { border-color: #f97583; box-shadow: 0 12px 40px rgba(249,117,131,0.2); }
+.game-card.fox:hover { border-color: #f78166; box-shadow: 0 12px 40px rgba(247,129,102,0.2); }
+.game-card.panda:hover { border-color: #7ee787; box-shadow: 0 12px 40px rgba(126,231,135,0.2); }
+.game-icon { font-size: 56px; margin-bottom: 14px; display: block; transition: transform 0.25s ease; }
+.game-card:hover .game-icon { transform: scale(1.12); }
+.game-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.game-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+.game-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-top: 12px; background: #238636; color: #fff; }
+@media (max-width: 500px) { .game-grid { grid-template-columns: 1fr; } }
+
+/* ── Music Player ── */
+.music-btn {
+  position: fixed; top: 16px; left: 16px; z-index: 160;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2); background: rgba(22,27,34,0.85);
+  color: #fff; font-size: 20px; cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.music-btn:hover { border-color: var(--accent, #58a6ff); background: rgba(22,27,34,0.95); transform: scale(1.08); }
+.music-btn.playing { border-color: #3fb950; box-shadow: 0 0 16px rgba(63,185,80,0.35); animation: musicGlow 2s ease-in-out infinite; }
+@keyframes musicGlow { 0%,100% { box-shadow: 0 0 12px rgba(63,185,80,0.3); } 50% { box-shadow: 0 0 24px rgba(63,185,80,0.55); } }
+.music-panel {
+  position: fixed; top: 72px; left: 16px; z-index: 159;
+  background: rgba(22,27,34,0.95); border: 2px solid var(--border, #30363d);
+  border-radius: 16px; padding: 18px; width: 300px;
+  display: none; backdrop-filter: blur(12px);
+  animation: slideDown 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+.music-panel.show { display: block; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+.music-search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.music-search-input {
+  flex: 1; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--border, #30363d); background: var(--card-bg, #161b22);
+  color: var(--text, #e6edf3); font-family: 'Chewy', cursive; font-size: 14px;
+  outline: none;
+}
+.music-search-input:focus { border-color: var(--accent, #58a6ff); }
+.music-search-input::placeholder { color: var(--text-dim, #8b949e); font-size: 13px; }
+.music-search-btn {
+  padding: 10px 16px; border-radius: 10px; border: none;
+  background: #1DB954; color: #fff; font-family: 'Chewy', cursive;
+  font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.music-search-btn:hover { background: #1ed760; }
+.music-results { max-height: 320px; overflow-y: auto; }
+.music-result-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 10px; cursor: pointer;
+  transition: all 0.15s; margin-bottom: 4px;
+}
+.music-result-item:hover { background: rgba(255,255,255,0.06); }
+.music-result-item.playing { background: rgba(29,185,84,0.12); border: 1px solid rgba(29,185,84,0.3); }
+.music-result-art { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #1a1e26; }
+.music-result-info { flex: 1; min-width: 0; }
+.music-result-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-result-artist { font-size: 11px; color: var(--text-dim, #8b949e); }
+.music-result-play { font-size: 16px; flex-shrink: 0; opacity: 0.6; }
+.music-result-item:hover .music-result-play { opacity: 1; }
+.music-close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #666; font-size: 16px; cursor: pointer; font-family: 'Chewy', cursive; }
+.music-close:hover { color: #f85149; }
+.music-now-playing { font-size: 12px; color: #3fb950; margin-top: 8px; display: none; }
+.music-now-playing.show { display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  <div class="header">
+    <h1>🖱️ Cool Clickers</h1>
+    <p>Click, upgrade, and conquer — six animal clicker adventures!</p>
+  </div>
+  <div class="game-grid">
+    <a href="cat-clicker.html" class="game-card cat"><span class="game-icon">🐱</span><div class="game-title">Cat Clicker</div><div class="game-desc">Click cats to earn fish! Upgrade paws, hire kittens, and build a feline empire.</div><span class="game-badge">▶ Play</span></a>
+    <a href="dog-digger.html" class="game-card dog"><span class="game-icon">🐶</span><div class="game-title">Dog Digger</div><div class="game-desc">Dig for bones, howl with the pack, and build the ultimate dog park.</div><span class="game-badge">▶ Play</span></a>
+    <a href="bird-bazaar.html" class="game-card bird"><span class="game-icon">🐦</span><div class="game-title">Bird Bazaar</div><div class="game-desc">Peck seeds, hatch rare birds, and grow your feathered flock.</div><span class="game-badge">▶ Play</span></a>
+    <a href="hamster-wheel.html" class="game-card hamster"><span class="game-icon">🐹</span><div class="game-title">Hamster Wheel</div><div class="game-desc">Run the wheel, stash treats, and expand the hamster habitat.</div><span class="game-badge">▶ Play</span></a>
+    <a href="fox-frenzy.html" class="game-card fox"><span class="game-icon">🦊</span><div class="game-title">Fox Frenzy</div><div class="game-desc">Pounce, stalk shadows, and build your cunning fox kingdom.</div><span class="game-badge">▶ Play</span></a>
+    <a href="panda-palace.html" class="game-card panda"><span class="game-icon">🐼</span><div class="game-title">Panda Palace</div><div class="game-desc">Munch bamboo, master tai chi, and grow the panda paradise.</div><span class="game-badge">▶ Play</span></a>
+  </div>
+</div>
+<button id="removeThemeBtn" onclick="var b=document.getElementById('removeThemeBtn');if(b.textContent==='🚫 Remove Theme'){b.textContent='❓ Are you sure?';b.style.borderColor='#f85149';b.style.color='#f85149'}else{var el=document.querySelector('style[id^=theme-]');if(el)el.remove();localStorage.removeItem('activeTheme');localStorage.removeItem('activeThemeCSS');if(b)b.remove()}" style="position:fixed;top:16px;left:70px;z-index:161;padding:8px 14px;border-radius:10px;border:1px solid #666;background:rgba(22,27,34,0.85);color:#999;font-family:Chewy,cursive;font-size:12px;cursor:pointer;display:none;backdrop-filter:blur(8px);">🚫 Remove Theme</button>
+
+<!-- 🎵 Music Button -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusicPanel()" title="Music">🎵</button>
+<div class="music-panel" id="musicPanel">
+  <button class="music-close" id="musicClose" onclick="toggleMusicPanel()">✕</button>
+  <div class="music-search-row">
+    <input type="text" class="music-search-input" id="musicSearchInput" placeholder="Search a song or artist..." autocomplete="off">
+    <button class="music-search-btn" onclick="searchMusic()">🔍</button>
+  </div>
+  <div class="music-results" id="musicResults"></div>
+  <div class="music-now-playing" id="musicNowPlaying"></div>
+  <audio id="musicAudio" style="display:none"></audio>
+</div>
+
+<script>
+// ── Music Player ──
+var currentTrackUrl = '';
+var trackList = [];        // { url, name, artist, artwork }
+var currentTrackIdx = -1;
+
+function toggleMusicPanel() {
+  var panel = document.getElementById('musicPanel');
+  panel.classList.toggle('show');
+}
+
+async function searchMusic() {
+  var q = document.getElementById('musicSearchInput').value.trim();
+  if (!q) return;
+  var results = document.getElementById('musicResults');
+  results.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);">🔍 Searching...</div>';
+  try {
+    var res = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&limit=15');
+    var data = await res.json();
+    if (!data.results || data.results.length === 0) {
+      results.innerHTML = '<div style="text-align:center;padding:20px;color:#f85149;">No songs found for "' + q + '"</div>';
+      return;
+    }
+    trackList = data.results.map(function(s) {
+      return { url: s.previewUrl, name: s.trackName, artist: s.artistName, artwork: s.artworkUrl100 };
+    });
+    currentTrackIdx = trackList.findIndex(function(t) { return t.url === currentTrackUrl; });
+
+    results.innerHTML = trackList.map(function(song, i) {
+      var isPlaying = currentTrackUrl === song.url;
+      return '<div class="music-result-item' + (isPlaying ? ' playing' : '') + '" onclick="playTrackIdx(' + i + ')">' +
+        '<img class="music-result-art" src="' + (song.artwork || '') + '" alt="" onerror="this.style.display=\'none\'">' +
+        '<div class="music-result-info"><div class="music-result-title">' + song.name + '</div><div class="music-result-artist">' + song.artist + '</div></div>' +
+        '<span class="music-result-play">' + (isPlaying ? '🎵' : '▶') + '</span>' +
+      '</div>';
+    }).join('');
+  } catch(e) {
+    results.innerHTML = '<div style="text-align:center;padding:20px;color:#f85149;">Something went wrong. Try again!</div>';
+  }
+}
+
+function playTrackIdx(i) {
+  if (i < 0 || i >= trackList.length) return;
+  var song = trackList[i];
+  var audio = document.getElementById('musicAudio');
+  var np = document.getElementById('musicNowPlaying');
+  var btn = document.getElementById('musicBtn');
+  if (currentTrackUrl === song.url && !audio.paused) {
+    audio.pause();
+    return;
+  }
+  currentTrackUrl = song.url;
+  questSend({ songsPlayed: 1 });
+  currentTrackIdx = i;
+  audio.src = song.url;
+  audio.play().catch(function(){});
+  var total = trackList.length;
+  np.innerHTML = '🎵 <strong>' + song.name + '</strong> — ' + song.artist + ' <span style="opacity:0.6;font-size:11px;">(' + (i+1) + '/' + total + ')</span>';
+  np.classList.add('show');
+  // Save to localStorage for cross-page persistence
+  localStorage.setItem('music_now', JSON.stringify({
+    trackIdx: i, trackList: trackList, timestamp: Date.now(), query: document.getElementById('musicSearchInput').value.trim()
+  }));
+  renderTrackHighlight();
+}
+
+function playNext() {
+  if (trackList.length === 0) return;
+  currentTrackIdx = (currentTrackIdx + 1) % trackList.length;
+  playTrackIdx(currentTrackIdx);
+}
+
+function renderTrackHighlight() {
+  var items = document.querySelectorAll('.music-result-item');
+  items.forEach(function(item, i) {
+    item.classList.remove('playing');
+    var span = item.querySelector('.music-result-play');
+    if (span) span.textContent = '▶';
+  });
+  if (currentTrackIdx >= 0 && items[currentTrackIdx]) {
+    items[currentTrackIdx].classList.add('playing');
+    var s = items[currentTrackIdx].querySelector('.music-result-play');
+    if (s) s.textContent = '🎵';
+  }
+}
+
+// Auto-advance when track ends
+document.getElementById('musicAudio').addEventListener('ended', function() {
+  playNext();
+});
+
+document.getElementById('musicAudio').addEventListener('play', function() {
+  document.getElementById('musicBtn').classList.add('playing');
+  document.getElementById('musicBtn').textContent = '🎶';
+});
+
+document.getElementById('musicAudio').addEventListener('pause', function() {
+  if (!currentTrackUrl) {
+    document.getElementById('musicBtn').classList.remove('playing');
+    document.getElementById('musicBtn').textContent = '🎵';
+  }
+  localStorage.setItem('music_now', JSON.stringify({
+    trackIdx: currentTrackIdx, trackList: trackList, timestamp: Date.now(), query: document.getElementById('musicSearchInput').value.trim()
+  }));
+});
+
+// Resume music across pages
+(function resumeMusic() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('music_now'));
+    if (!saved || !saved.trackList || !saved.trackList[saved.trackIdx]) return;
+    // Only resume if set within the last 10 seconds (means user just navigated)
+    if (Date.now() - saved.timestamp > 10000) {
+      localStorage.removeItem('music_now');
+      return;
+    }
+    trackList = saved.trackList;
+    currentTrackIdx = saved.trackIdx;
+    currentTrackUrl = saved.trackList[saved.trackIdx].url;
+    if (saved.query) {
+      document.getElementById('musicSearchInput').value = saved.query;
+    }
+    var audio = document.getElementById('musicAudio');
+    audio.src = currentTrackUrl;
+    audio.play().then(function() {
+      var song = trackList[currentTrackIdx];
+      var np = document.getElementById('musicNowPlaying');
+      np.innerHTML = '🎵 <strong>' + song.name + '</strong> — ' + song.artist + ' <span style="opacity:0.6;font-size:11px;">(' + (currentTrackIdx+1) + '/' + trackList.length + ')</span>';
+      np.classList.add('show');
+    }).catch(function(){});
+  } catch(e) {}
+})();
+
+document.getElementById('musicSearchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') searchMusic();
+});
+</script>
+
+<script>
+// ── Shared wallpaper ──
+(function(){
+  var wp = localStorage.getItem('animalWallpaper');
+  if (wp) {
+    document.body.style.backgroundImage = 'url(' + wp + ')';
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundBlendMode = 'darken';
+    document.body.style.backgroundColor = 'rgba(0,0,0,0.65)';
+    var rmBtn = document.createElement('button');
+    rmBtn.textContent = '✕ Remove Wallpaper';
+    rmBtn.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer;transition:all 0.2s';
+    rmBtn.onmouseover = function(){ this.style.background = 'rgba(248,81,73,0.25)'; this.style.transform = 'translateY(-2px)'; };
+    rmBtn.onmouseout = function(){ this.style.background = 'rgba(248,81,73,0.12)'; this.style.transform = ''; };
+    rmBtn.onclick = function(){
+      document.body.style.backgroundImage = '';
+      document.body.style.backgroundBlendMode = '';
+      document.body.style.backgroundColor = '';
+      localStorage.removeItem('animalWallpaper');
+      rmBtn.remove();
+    };
+    document.body.appendChild(rmBtn);
+  }
+})();
+</script>
+
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>
+function questSend(obj){try{var curr=JSON.parse(localStorage.getItem("questIncoming")||"{}");for(var k in obj){if(obj.hasOwnProperty(k))curr[k]=(curr[k]||0)+obj[k];}localStorage.setItem("questIncoming",JSON.stringify(curr));}catch(e){}}
+questSend({gamesOpened:1});
+</script>
+<script>
+(function(){if(localStorage.getItem("activeThemeCSS")){var b=document.getElementById("removeThemeBtn");if(b)b.style.display="flex";}})();
+</script>
+
+<script>
+document.addEventListener('click',function(e){var b=document.getElementById('removeThemeBtn');if(b&&e.target!==b&&b.textContent==='❓ Are you sure?'){b.textContent='🚫 Remove Theme';b.style.borderColor='#666';b.style.color='#999';}});
+</script>
+
+<a href="animal-profile.html" id="profileBtn" style="position:fixed;top:16px;right:16px;z-index:161;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(22,27,34,0.85);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(8px);transition:all 0.2s;" title="My Profile">👤</button>
+<script>
+(function(){var av=localStorage.getItem("currentAvatar");if(av){var pb=document.getElementById("profileBtn");if(pb)pb.textContent=av;}})();
+</script>
+
+</body>
+</html>

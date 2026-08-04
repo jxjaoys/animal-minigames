@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👤 My Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0d1117; --card-bg: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e; --accent: #58a6ff; --green: #3fb950; --gold: #f5c518; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Chewy', cursive; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.page { max-width: 520px; width: 100%; padding: 32px 24px; }
+.back-btn { display: inline-block; padding: 10px 20px; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 10px; color: var(--text-dim); text-decoration: none; font-size: 15px; transition: all 0.2s; margin-bottom: 24px; }
+.back-btn:hover { background: rgba(255,255,255,0.1); border-color: #666; color: var(--text); }
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 { font-size: 36px; font-weight: 800; color: var(--gold); }
+.header p { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+
+.avatar-section { text-align: center; margin-bottom: 24px; }
+.avatar-display { font-size: 80px; display: block; margin-bottom: 8px; cursor: pointer; transition: transform 0.2s; }
+.avatar-display:hover { transform: scale(1.1); }
+.username-display { font-size: 22px; font-weight: 800; color: var(--text); min-height: 28px; }
+.edit-name-row { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.name-input { padding: 10px 14px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-family: 'Chewy', cursive; font-size: 16px; text-align: center; outline: none; width: 200px; }
+.name-input:focus { border-color: var(--accent); }
+.save-btn { padding: 10px 16px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-family: 'Chewy', cursive; font-size: 14px; cursor: pointer; }
+.save-btn:hover { opacity: 0.85; }
+
+.avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 400px; margin: 0 auto 24px; }
+.avatar-option { font-size: 36px; padding: 8px; border-radius: 12px; background: var(--card-bg); border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; text-align: center; position: relative; }
+.avatar-option:hover { border-color: var(--accent); transform: scale(1.05); }
+.avatar-option.selected { border-color: var(--gold); box-shadow: 0 0 12px rgba(245,197,24,0.3); }
+.avatar-option.locked { opacity: 0.3; cursor: not-allowed; }
+.avatar-option.locked:hover { border-color: var(--border); transform: none; }
+.avatar-option .av-cost { font-size: 9px; color: var(--gold); position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); }
+.avatar-option.locked .av-cost { color: #f85149; }
+
+.premium-badge { text-align: center; font-size: 13px; color: var(--gold); margin-bottom: 16px; }
+
+.login-section { text-align: center; margin-top: 20px; }
+.login-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.login-input { padding: 12px 40px 12px 16px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-family: 'Chewy', cursive; font-size: 15px; outline: none; width: 180px; }
+.login-input:focus { border-color: var(--accent); }
+.pass-wrapper { position: relative; display: inline-block; }
+.eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-dim); padding: 2px; font-family: 'Chewy', cursive; }
+.eye-btn:hover { color: var(--text); }
+.login-btn { padding: 12px 22px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-family: 'Chewy', cursive; font-size: 15px; cursor: pointer; }
+.login-btn:hover { background: #79b8ff; }
+.register-btn { padding: 12px 22px; border-radius: 10px; border: 2px solid var(--green); background: transparent; color: var(--green); font-family: 'Chewy', cursive; font-size: 15px; cursor: pointer; }
+.register-btn:hover { background: rgba(63,185,80,0.1); }
+.logged-in-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.logout-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid #f85149; background: transparent; color: #f85149; font-family: 'Chewy', cursive; font-size: 13px; cursor: pointer; }
+.logout-btn:hover { background: rgba(248,81,73,0.1); }
+.settings-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-family: 'Chewy', cursive; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.settings-btn:hover { border-color: var(--accent); color: var(--accent); }
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #fff; padding: 10px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; z-index: 100; animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards; pointer-events: none; font-family: 'Chewy', cursive; }
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-20px)} }
+@keyframes toastOut { to{opacity:0;transform:translateX(-50%) translateY(-10px)} }
+@media (max-width: 450px) { .avatar-grid { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="index.html" class="back-btn">⬅ Back to Home</a>
+  <div class="header">
+    <h1>👤 My Profile</h1>
+    <p>Customize your avatar and profile</p>
+  </div>
+
+  <div class="avatar-section">
+    <span class="avatar-display" id="avatarDisplay">🐱</span>
+    <div class="username-display" id="usernameDisplay"></div>
+    <div class="edit-name-row">
+      <input type="text" class="name-input" id="nameInput" placeholder="Your username..." maxlength="16">
+      <button class="save-btn" onclick="saveName()">💾 Save</button>
+    </div>
+  </div>
+
+  <div class="avatar-grid" id="avatarGrid"></div>
+  <div class="premium-badge">🔒 = Unlock with quest coins</div>
+
+  <div class="login-section">
+    <h3 id="loginTitle">📝 Sign Up / Log In</h3>
+
+    <!-- Not logged in: Register / Login -->
+    <div id="notLoggedIn">
+      <div class="login-row">
+        <input type="text" class="login-input" id="loginEmail" placeholder="Your name..." autocomplete="off">
+        <span class="pass-wrapper"><input type="password" class="login-input" id="loginPass" placeholder="Password..." autocomplete="off"><button class="eye-btn" onclick="togglePass('loginPass')" title="Show/hide">👁️</button></span>
+      </div>
+      <div class="login-row">
+        <button class="register-btn" onclick="handleRegister()">✨ Register</button>
+        <button class="login-btn" onclick="handleLogin()">🚪 Login</button>
+      </div>
+    </div>
+
+    <!-- Logged in: account management -->
+    <div id="loggedIn" style="display:none;">
+      <div class="logged-in-row" id="loggedInRow">
+        <span id="welcomeMsg"></span>
+        <button class="logout-btn" onclick="handleLogout()">🚫 Logout</button>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:12px;justify-content:center;">
+        <button class="settings-btn" onclick="showChangeUsername()">✏️ Change Username</button>
+        <button class="settings-btn" onclick="showChangePassword()">🔑 Change Password</button>
+      </div>
+
+      <!-- Change Username panel -->
+      <div id="changeUserPanel" style="display:none;margin-top:12px;padding:14px;border-radius:12px;background:var(--card-bg);border:1px solid var(--border);">
+        <h4 style="font-size:14px;color:var(--gold);margin-bottom:8px;">✏️ Change Username</h4>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="text" class="login-input" id="oldUsername" placeholder="Current username..." autocomplete="off" style="flex:1;min-width:130px;">
+          <input type="text" class="login-input" id="newUsername1" placeholder="New username..." autocomplete="off" style="flex:1;min-width:130px;">
+          <input type="text" class="login-input" id="newUsername2" placeholder="Confirm new..." autocomplete="off" style="flex:1;min-width:130px;">
+          <button class="save-btn" onclick="changeUsername()" style="white-space:nowrap;">💾 Update</button>
+        </div>
+        <div id="userChangeMsg" style="font-size:12px;margin-top:8px;"></div>
+      </div>
+
+      <!-- Change Password panel -->
+      <div id="changePassPanel" style="display:none;margin-top:12px;padding:14px;border-radius:12px;background:var(--card-bg);border:1px solid var(--border);">
+        <h4 style="font-size:14px;color:var(--gold);margin-bottom:8px;">🔑 Change Password</h4>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;">
+          <span class="pass-wrapper" style="flex:1;min-width:130px;"><input type="password" class="login-input" id="oldPass" placeholder="Current..." autocomplete="off" style="width:100%;"><button class="eye-btn" onclick="togglePass('oldPass')">👁️</button></span>
+          <span class="pass-wrapper" style="flex:1;min-width:130px;"><input type="password" class="login-input" id="newPass1" placeholder="New..." autocomplete="off" style="width:100%;"><button class="eye-btn" onclick="togglePass('newPass1')">👁️</button></span>
+          <span class="pass-wrapper" style="flex:1;min-width:130px;"><input type="password" class="login-input" id="newPass2" placeholder="Confirm..." autocomplete="off" style="width:100%;"><button class="eye-btn" onclick="togglePass('newPass2')">👁️</button></span>
+          <button class="save-btn" onclick="changePassword()" style="white-space:nowrap;">💾 Update</button>
+        </div>
+        <div id="passChangeMsg" style="font-size:12px;margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Avatar system ──
+var FREE_AVATARS = ['🐱','🐶','🐰','🐸','🐼','🦊','🐹','🐨','🐮','🐷','🐵','🐝','🦋','🐧','🐙'];
+var PREMIUM_AVATARS = [
+  { emoji: '🦄', cost: 30, id: 'av_unicorn' },
+  { emoji: '🐉', cost: 50, id: 'av_dragon' },
+  { emoji: '🦅', cost: 25, id: 'av_eagle' },
+  { emoji: '🦈', cost: 25, id: 'av_shark' },
+  { emoji: '🦩', cost: 30, id: 'av_flamingo' },
+  { emoji: '🐺', cost: 20, id: 'av_wolf' },
+  { emoji: '🦜', cost: 20, id: 'av_parrot' },
+  { emoji: '🐬', cost: 25, id: 'av_dolphin' },
+  { emoji: '🦥', cost: 35, id: 'av_sloth' },
+  { emoji: '🦚', cost: 30, id: 'av_peacock' },
+];
+
+var profile = loadProfile();
+
+function loadProfile() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('animalProfile') || '{}');
+    return {
+      avatar: saved.avatar || '🐱',
+      username: saved.username || '',
+      boughtAvatars: saved.boughtAvatars || [],
+      email: saved.email || '',
+      loggedIn: !!saved.email
+    };
+  } catch(e) {
+    return { avatar: '🐱', username: '', boughtAvatars: [], email: '', loggedIn: false };
+  }
+}
+
+function saveProfile() {
+  localStorage.setItem('animalProfile', JSON.stringify(profile));
+  // Also save to session for cross-page use
+  localStorage.setItem('currentAvatar', profile.avatar);
+  localStorage.setItem('currentUsername', profile.username);
+}
+
+function renderAvatars() {
+  var grid = document.getElementById('avatarGrid');
+  document.getElementById('avatarDisplay').textContent = profile.avatar;
+  document.getElementById('usernameDisplay').textContent = profile.username || 'No username set';
+  document.getElementById('nameInput').value = profile.username;
+  updateLoginUI();
+
+  var html = '';
+  // Free avatars
+  FREE_AVATARS.forEach(function(emoji) {
+    var selected = profile.avatar === emoji;
+    html += '<div class="avatar-option' + (selected ? ' selected' : '') + '" onclick="selectAvatar(\'' + emoji + '\', true)">' + emoji + '</div>';
+  });
+  // Premium avatars
+  PREMIUM_AVATARS.forEach(function(item) {
+    var owned = profile.boughtAvatars.indexOf(item.id) >= 0;
+    var selected = profile.avatar === item.emoji;
+    if (owned) {
+      html += '<div class="avatar-option' + (selected ? ' selected' : '') + '" onclick="selectAvatar(\'' + item.emoji + '\', true)">' + item.emoji + '</div>';
+    } else {
+      html += '<div class="avatar-option locked" onclick="buyAvatar(\'' + item.id + '\', \'' + item.emoji + '\', ' + item.cost + ')">' + item.emoji + '<span class="av-cost">🪙' + item.cost + '</span></div>';
+    }
+  });
+  grid.innerHTML = html;
+}
+
+function selectAvatar(emoji, free) {
+  profile.avatar = emoji;
+  saveProfile();
+  renderAvatars();
+  showToast('✅ Avatar set to ' + emoji);
+}
+
+function buyAvatar(id, emoji, cost) {
+  // Read coins from quest system
+  var permCoins = 0;
+  try {
+    var qp = JSON.parse(localStorage.getItem('qp2') || '{}');
+    permCoins = qp.coins || 0;
+  } catch(e) {}
+  if (permCoins < cost) {
+    showToast('😿 Need ' + cost + ' coins! Earn them from daily quests.');
+    return;
+  }
+  // Deduct coins
+  try {
+    var qp2 = JSON.parse(localStorage.getItem('qp2') || '{}');
+    qp2.coins = (qp2.coins || 0) - cost;
+    localStorage.setItem('qp2', JSON.stringify(qp2));
+  } catch(e) {}
+  profile.boughtAvatars.push(id);
+  profile.avatar = emoji;
+  saveProfile();
+  renderAvatars();
+  showToast('🎉 Unlocked ' + emoji + ' avatar!');
+}
+
+// ── Login / Register ──
+function handleRegister() {
+  var name = document.getElementById('loginEmail').value.trim();
+  var pass = document.getElementById('loginPass').value.trim();
+  if (!name || !pass) { showToast('Fill in both fields!'); return; }
+  // Store locally
+  var accounts = {};
+  try { accounts = JSON.parse(localStorage.getItem('animalAccounts') || '{}'); } catch(e) {}
+  if (accounts[name]) { showToast('That name is taken! Try another.'); return; }
+  accounts[name] = pass;
+  localStorage.setItem('animalAccounts', JSON.stringify(accounts));
+  profile.email = name;
+  profile.loggedIn = true;
+  saveProfile();
+  renderAvatars();
+  showToast('🎉 Registered! Welcome, ' + name + '!');
+}
+
+function handleLogin() {
+  var name = document.getElementById('loginEmail').value.trim();
+  var pass = document.getElementById('loginPass').value.trim();
+  if (!name || !pass) { showToast('Fill in both fields!'); return; }
+  var accounts = {};
+  try { accounts = JSON.parse(localStorage.getItem('animalAccounts') || '{}'); } catch(e) {}
+  if (accounts[name] !== pass) { showToast('Wrong name or password!'); return; }
+  profile.email = name;
+  profile.loggedIn = true;
+  saveProfile();
+  renderAvatars();
+  showToast('👋 Welcome back, ' + name + '!');
+}
+
+function handleLogout() {
+  profile.email = '';
+  profile.loggedIn = false;
+  saveProfile();
+  renderAvatars();
+  showToast('👋 Logged out!');
+}
+
+function updateLoginUI() {
+  var notLogged = document.getElementById('notLoggedIn');
+  var logged = document.getElementById('loggedIn');
+  var loginTitle = document.getElementById('loginTitle');
+  var welcome = document.getElementById('welcomeMsg');
+
+  if (profile.loggedIn && profile.email) {
+    notLogged.style.display = 'none';
+    logged.style.display = 'block';
+    loginTitle.textContent = '👤 Logged in as ' + profile.email;
+    welcome.textContent = 'Welcome, ' + profile.email + '!';
+  } else {
+    notLogged.style.display = 'block';
+    logged.style.display = 'none';
+    loginTitle.textContent = '📝 Sign Up / Log In';
+  }
+}
+
+function saveName(){
+  var name = document.getElementById('nameInput').value.trim();
+  if (!name) { showToast('Type a name first!'); return; }
+  profile.username = name;
+  saveProfile();
+  renderAvatars();
+  showToast('💾 Username saved!');
+}
+
+function togglePass(id){
+  var inp = document.getElementById(id);
+  if (!inp) return;
+  if (inp.type === 'password') inp.type = 'text';
+  else inp.type = 'password';
+}
+
+function showChangeUsername(){
+  var el = document.getElementById('changeUserPanel');
+  document.getElementById('changePassPanel').style.display = 'none';
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function showChangePassword(){
+  var el = document.getElementById('changePassPanel');
+  document.getElementById('changeUserPanel').style.display = 'none';
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function changeUsername(){
+  var oldU = document.getElementById('oldUsername').value.trim();
+  var new1 = document.getElementById('newUsername1').value.trim();
+  var new2 = document.getElementById('newUsername2').value.trim();
+  var msg = document.getElementById('userChangeMsg');
+  if (!oldU || !new1 || !new2) { msg.textContent = '❌ Fill all fields!'; msg.style.color = '#f85149'; return; }
+  if (oldU !== profile.email) { msg.textContent = '❌ Current username is wrong!'; msg.style.color = '#f85149'; return; }
+  if (new1 !== new2) { msg.textContent = '❌ New usernames do not match!'; msg.style.color = '#f85149'; return; }
+  if (new1.length < 2) { msg.textContent = '❌ Username too short!'; msg.style.color = '#f85149'; return; }
+  // Update accounts
+  var accounts = {};
+  try { accounts = JSON.parse(localStorage.getItem('animalAccounts') || '{}'); } catch(e) {}
+  if (accounts[new1] && new1 !== oldU) { msg.textContent = '❌ That username is already taken!'; msg.style.color = '#f85149'; return; }
+  accounts[new1] = accounts[oldU];
+  delete accounts[oldU];
+  localStorage.setItem('animalAccounts', JSON.stringify(accounts));
+  profile.email = new1;
+  // Also update profile username if it matches old email
+  if (profile.username === oldU) { profile.username = new1; document.getElementById('nameInput').value = new1; }
+  saveProfile();
+  msg.textContent = '✅ Username changed to ' + new1 + '!';
+  msg.style.color = '#7ee787';
+  document.getElementById('oldUsername').value = '';
+  document.getElementById('newUsername1').value = '';
+  document.getElementById('newUsername2').value = '';
+  renderAvatars();
+}
+
+function changePassword(){
+  var oldP = document.getElementById('oldPass').value.trim();
+  var new1 = document.getElementById('newPass1').value.trim();
+  var new2 = document.getElementById('newPass2').value.trim();
+  var msg = document.getElementById('passChangeMsg');
+  if (!oldP || !new1 || !new2) { msg.textContent = '❌ Fill all fields!'; msg.style.color = '#f85149'; return; }
+  var accounts = {};
+  try { accounts = JSON.parse(localStorage.getItem('animalAccounts') || '{}'); } catch(e) {}
+  if (!profile.email || accounts[profile.email] !== oldP) { msg.textContent = '❌ Current password is wrong!'; msg.style.color = '#f85149'; return; }
+  if (new1 !== new2) { msg.textContent = '❌ New passwords do not match!'; msg.style.color = '#f85149'; return; }
+  if (new1.length < 3) { msg.textContent = '❌ Password too short (min 3)!'; msg.style.color = '#f85149'; return; }
+  accounts[profile.email] = new1;
+  localStorage.setItem('animalAccounts', JSON.stringify(accounts));
+  msg.textContent = '✅ Password changed!';
+  msg.style.color = '#7ee787';
+  document.getElementById('oldPass').value = '';
+  document.getElementById('newPass1').value = '';
+  document.getElementById('newPass2').value = '';
+}
+
+function showToast(msg) {
+  var e = document.querySelector('.toast'); if (e) e.remove();
+  var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 2500);
+}
+
+renderAvatars();
+</script>
+<script>try{var tc=localStorage.getItem("activeThemeCSS");if(tc){var ts=document.createElement("style");ts.textContent=tc;document.head.appendChild(ts);}}catch(e){}</script>
+<script>(function(){var w=localStorage.getItem("animalWallpaper");if(w){document.body.style.backgroundImage="url("+w+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundBlendMode="darken";document.body.style.backgroundColor="rgba(0,0,0,0.65)";var b=document.createElement("button");b.textContent="✕ Remove Wallpaper";b.style.cssText="position:fixed;bottom:20px;right:20px;z-index:150;padding:12px 22px;border-radius:14px;border:2px solid #f85149;background:rgba(248,81,73,0.12);color:#f85149;font-family:Chewy,cursive;font-size:15px;cursor:pointer";b.onclick=function(){document.body.style.backgroundImage="";document.body.style.backgroundBlendMode="";document.body.style.backgroundColor="";localStorage.removeItem("animalWallpaper");b.remove();};document.body.appendChild(b);}})();</script>
+</body>
+</html>
